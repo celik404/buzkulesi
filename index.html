@@ -7,13 +7,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#070d19" />
-  <title>Buz Kulesi v2.0 — Zıplama, Kombo &amp; Multiplayer</title>
+  <title>Buz Kulesi v2.1 — Karakterler, Multiplayer &amp; Bakım Yönetimi</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #070d19;
-      color: #f8fafc;
+      background: #070d19; color: #f8fafc;
       margin: 0; padding: 0;
       width: 100%; height: 100%; height: 100dvh; max-height: 100dvh;
       overflow: hidden;
@@ -30,58 +29,70 @@
       background: linear-gradient(180deg, #060b16 0%, #0b182e 100%);
     }
 
+    /* Maintenance Fullscreen Blocker */
+    .maint-screen {
+      position: fixed; inset: 0; z-index: 90;
+      background: radial-gradient(circle at top, #1e1b4b, #020617 75%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .maint-card {
+      width: 100%; max-width: 420px; background: rgba(15, 23, 42, 0.96);
+      border: 2px solid #f59e0b; border-radius: 24px; padding: 24px 20px;
+      text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
     /* Auth View */
     .auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
     .auth-card {
-      width: 100%; max-width: 380px;
+      width: 100%; max-width: 390px;
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 24px; padding: 24px 20px;
+      border-radius: 24px; padding: 22px 18px;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
     }
     .brand-icon {
-      width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 16px;
+      width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 16px;
       background: linear-gradient(135deg, #22d3ee, #2563eb);
-      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      display: flex; align-items: center; justify-content: center; font-size: 26px;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
     }
-    .auth-title { margin: 0; font-size: 24px; font-weight: 900; text-align: center; color: #67e8f9; letter-spacing: -0.5px; }
-    .auth-sub { margin: 4px 0 18px; font-size: 12px; text-align: center; color: #94a3b8; }
+    .auth-title { margin: 0; font-size: 23px; font-weight: 900; text-align: center; color: #67e8f9; }
+    .auth-sub { margin: 4px 0 14px; font-size: 11px; text-align: center; color: #94a3b8; }
     .tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       background: #020617; padding: 4px; border-radius: 14px;
-      border: 1px solid #1e293b; margin-bottom: 16px;
+      border: 1px solid #1e293b; margin-bottom: 14px;
     }
-    .tab-btn { border: none; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; color: #94a3b8; background: transparent; }
+    .tab-btn { border: none; padding: 9px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; color: #94a3b8; background: transparent; }
     .tab-btn.active-login { background: #0284c7; color: #ffffff; }
     .tab-btn.active-reg { background: #059669; color: #ffffff; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
     .field input, .field select {
-      width: 100%; padding: 11px 14px; border-radius: 12px;
-      background: #020617; border: 1px solid #334155; color: #ffffff; font-size: 15px; outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      background: #020617; border: 1px solid #334155; color: #ffffff; font-size: 14px; outline: none;
     }
     .field input:focus { border-color: #38bdf8; }
     .error-box {
       font-size: 12px; font-weight: 600; color: #fda4af;
       background: rgba(225, 29, 72, 0.14); border: 1px solid rgba(244, 63, 94, 0.4);
-      border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
+      border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;
     }
     .btn { border: none; border-radius: 12px; font-family: inherit; font-weight: 800; cursor: pointer; transition: transform 0.08s ease, opacity 0.12s ease; }
     .btn:active:not(:disabled) { transform: scale(0.96); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { width: 100%; padding: 13px; font-size: 14px; color: #ffffff; background: linear-gradient(90deg, #06b6d4, #2563eb); box-shadow: 0 8px 18px rgba(6, 182, 212, 0.3); }
-    .btn-emerald { width: 100%; padding: 13px; font-size: 14px; color: #ffffff; background: linear-gradient(90deg, #10b981, #0d9488); }
+    .btn-primary { width: 100%; padding: 12px; font-size: 14px; color: #ffffff; background: linear-gradient(90deg, #06b6d4, #2563eb); box-shadow: 0 8px 18px rgba(6, 182, 212, 0.3); }
+    .btn-emerald { width: 100%; padding: 12px; font-size: 14px; color: #ffffff; background: linear-gradient(90deg, #10b981, #0d9488); }
 
     /* Main App View */
     .main-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .topbar {
       background: rgba(2, 6, 23, 0.96); border-bottom: 1px solid #1e293b;
-      padding: 6px 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; z-index: 20;
+      padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; z-index: 20;
     }
     .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .user-info { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .user-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .user-name-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .user-name { font-size: 13px; font-weight: 900; color: #ffffff; white-space: nowrap; }
     .badge-role {
       font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
@@ -90,25 +101,25 @@
     .badge-gold {
       font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
       background: linear-gradient(90deg, #f59e0b, #eab308); color: #020617;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
     }
     .best-floor { font-size: 10px; color: #94a3b8; }
     .best-floor span { color: #67e8f9; font-weight: 700; }
 
-    .pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
     .pill {
       background: #0f172a; border: 1px solid #334155; border-radius: 999px;
-      padding: 3px 8px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 4px;
+      padding: 3px 7px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 3px;
     }
     .pill-gold { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .pill-cyan { border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
 
     .nav-btns { display: flex; align-items: center; justify-content: space-between; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
-    .nav-group { display: flex; align-items: center; gap: 5px; }
+    .nav-group { display: flex; align-items: center; gap: 4px; }
     .nav-btn {
-      padding: 5px 9px; border-radius: 9px; font-size: 11px; font-weight: 800;
+      padding: 5px 8px; border-radius: 9px; font-size: 11px; font-weight: 800;
       color: #f8fafc; background: #1e293b; border: 1px solid #334155; white-space: nowrap;
     }
+    .nav-char { background: linear-gradient(90deg, #0ea5e9, #6366f1); border-color: #7dd3fc; }
     .nav-mp { background: linear-gradient(90deg, #ec4899, #8b5cf6); border-color: #f472b6; }
     .nav-market { background: #4f46e5; border-color: #6366f1; }
     .nav-admin { background: #f59e0b; border-color: #fbbf24; color: #020617; }
@@ -125,7 +136,7 @@
       position: absolute; top: 8px; left: 10px;
       background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 10px; padding: 4px 9px; font-size: 10px; font-weight: 800;
-      color: #e0f2fe; pointer-events: none; z-index: 12; max-width: 62%;
+      color: #e0f2fe; pointer-events: none; z-index: 12; max-width: 60%;
     }
     .combo-badge {
       position: absolute; top: 38px; left: 50%; transform: translateX(-50%);
@@ -150,54 +161,55 @@
       display: flex; flex-direction: column; gap: 3px; max-width: 155px;
     }
     .overlay {
-      position: absolute; inset: 0; background: rgba(2, 6, 23, 0.78);
+      position: absolute; inset: 0; background: rgba(2, 6, 23, 0.8);
       backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
-      padding: 16px; z-index: 15;
+      padding: 14px; z-index: 15;
     }
     .overlay-card {
       background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 24px; padding: 20px 16px; width: 100%; max-width: 340px;
+      border-radius: 24px; padding: 18px 15px; width: 100%; max-width: 350px;
       text-align: center; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
     }
     .ov-stats {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0;
-      background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;
+      background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 9px;
     }
     .toast {
       position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
       background: rgba(2, 6, 23, 0.96); border: 1px solid rgba(34, 211, 238, 0.6);
-      color: #a5f3fc; font-size: 12px; font-weight: 700; padding: 8px 16px;
+      color: #a5f3fc; font-size: 12px; font-weight: 700; padding: 7px 14px;
       border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
       white-space: nowrap; z-index: 40;
     }
 
-    /* Touch Controls — Büyük Sağ / Sol Tuşları + Yeni Güçler */
+    /* Touch Controls */
     .controls-bar {
-      background: #020617; border-top: 1px solid #1e293b; padding: 8px 10px;
-      display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; z-index: 20;
+      background: #020617; border-top: 1px solid #1e293b; padding: 6px 10px;
+      display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; z-index: 20;
     }
-    .ctrl-power-row {
-      display: flex; align-items: center; justify-content: flex-end; gap: 5px; overflow-x: auto;
+    .ctrl-skill-row, .ctrl-power-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px; overflow-x: auto;
     }
-    .ctrl-main-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .ctrl-main-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .ctrl-dir-group { display: flex; align-items: center; gap: 10px; flex: 1; }
     .ctrl-dir {
-      flex: 1; max-width: 118px; min-width: 86px; height: 64px;
-      border-radius: 18px; background: linear-gradient(180deg, #1e293b, #0f172a);
-      border: 2px solid #38bdf8; color: #ffffff; font-size: 28px; font-weight: 900;
+      flex: 1; max-width: 118px; min-width: 84px; height: 58px;
+      border-radius: 16px; background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8; color: #ffffff; font-size: 26px; font-weight: 900;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
     .ctrl-dir:active { background: #0284c7; border-color: #7dd3fc; }
     .ctrl-jump {
-      height: 64px; padding: 0 24px; border-radius: 18px;
+      height: 58px; padding: 0 22px; border-radius: 16px;
       background: linear-gradient(90deg, #06b6d4, #2563eb);
-      color: #ffffff; font-size: 15px; font-weight: 900; flex-shrink: 0;
+      color: #ffffff; font-size: 14px; font-weight: 900; flex-shrink: 0;
     }
     .pu-btn {
-      height: 36px; padding: 0 9px; border-radius: 10px; font-size: 11px; font-weight: 800; white-space: nowrap;
+      height: 32px; padding: 0 8px; border-radius: 9px; font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .sk-btn {
+      flex: 1; height: 34px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 900;
+      background: linear-gradient(90deg, #1e1b4b, #312e81); border: 1px solid #818cf8; color: #e0e7ff;
     }
     .ctrl-lollipop { background: #281b2e; border: 1px solid #c78a55; color: #ffe6a6; }
     .ctrl-launch { background: linear-gradient(90deg, #f59e0b, #ea580c); color: #020617; }
@@ -206,39 +218,38 @@
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(4px);
-      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px);
+      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-box {
       background: #0f172a; border: 1px solid #334155; border-radius: 24px;
-      width: 100%; max-width: 560px; max-height: 88dvh; padding: 16px;
-      display: flex; flex-direction: column; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+      width: 100%; max-width: 580px; max-height: 89dvh; padding: 15px;
+      display: flex; flex-direction: column; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
     }
     .modal-head {
       display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b; padding-bottom: 9px; margin-bottom: 10px;
     }
-    .modal-title { margin: 0; font-size: 16px; font-weight: 900; color: #fcd34d; }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 900; color: #fcd34d; }
     .modal-close { background: transparent; border: none; color: #94a3b8; font-size: 20px; font-weight: 800; cursor: pointer; padding: 4px 8px; }
-    .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
     .list-card {
-      background: #020617; border: 1px solid #1e293b; border-radius: 16px;
-      padding: 11px; display: flex; flex-direction: column; gap: 8px;
+      background: #020617; border: 1px solid #1e293b; border-radius: 15px;
+      padding: 10px; display: flex; flex-direction: column; gap: 7px;
     }
-    .list-card-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .list-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .small-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-    .act-btn { padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #ffffff; background: #334155; }
+    .act-btn { padding: 5px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; color: #ffffff; background: #334155; }
     .act-green { background: #059669; }
     .act-indigo { background: #4f46e5; }
     .act-amber { background: #d97706; }
     .act-sky { background: #0284c7; }
     .act-red { background: #e11d48; }
     .act-gold { background: linear-gradient(90deg, #f59e0b, #eab308); color: #020617; }
-    .online-dot { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .online-dot { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
     .is-online { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
     .is-offline { background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.35); }
 
-    /* Admin blinking light in MP room */
     @keyframes adminPulse {
       0%, 100% { opacity: 1; box-shadow: 0 0 12px #fbbf24, 0 0 24px #f59e0b; border-color: #fde047; }
       50% { opacity: 0.38; box-shadow: 0 0 2px #f59e0b; border-color: #78350f; }
@@ -247,24 +258,43 @@
 
     .mp-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .team-col { background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 8px; }
-    .team-a-head { color: #38bdf8; font-size: 12px; font-weight: 900; margin-bottom: 6px; }
-    .team-b-head { color: #fb7185; font-size: 12px; font-weight: 900; margin-bottom: 6px; }
     .mp-slot {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       padding: 6px 8px; border-radius: 10px; background: #0f172a; border: 1px solid #334155;
       margin-bottom: 5px; font-size: 11px;
     }
     .color-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 1px solid #fff; }
+    .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .char-card {
+      background: #020617; border: 2px solid #1e293b; border-radius: 16px; padding: 10px;
+      cursor: pointer; text-align: left;
+    }
+    .char-card.selected { border-color: #38bdf8; background: rgba(14, 165, 233, 0.12); }
   </style>
 </head>
 <body>
+<!-- BAKIM MODU TAM EKRAN ENGELLEYİCİ -->
+<div id="maintenanceScreen" class="maint-screen hidden">
+  <div class="maint-card">
+    <div style="font-size:44px;margin-bottom:8px;">🔧</div>
+    <h2 style="margin:0;font-size:20px;font-weight:900;color:#fcd34d;">Oyun Şu An Bakımda</h2>
+    <p id="maintReasonDisplay" style="margin:10px 0;font-size:13px;color:#e2e8f0;line-height:1.5;">Sistem iyileştirmeleri yapılmaktadır.</p>
+    <div style="background:#020617;border:1px solid #334155;border-radius:12px;padding:10px;margin:12px 0;font-size:12px;color:#67e8f9;">
+      Tahmini Bitiş: <strong id="maintEndDisplay">Belirtilmedi</strong>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:14px;">Oyun verilerin ve ilerlemen güvenle koruma altına alındı.</div>
+    <button id="btnMaintRecheck" type="button" class="btn btn-primary">🔄 Bakım Durumunu Kontrol Et</button>
+    <button id="btnMaintAdminLogin" type="button" class="btn act-btn" style="margin-top:8px;width:100%;padding:9px;">🔑 Yetkili / İzinli Girişi</button>
+  </div>
+</div>
+
 <div class="app-shell">
   <!-- AUTH SCREEN -->
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
       <div class="brand-icon">🧊</div>
-      <h1 class="auth-title">Buz Kulesi v2.0</h1>
-      <p class="auth-sub">1000 Kat • Rütbe Sistemi • 8 Kişilik Multiplayer</p>
+      <h1 class="auth-title">Buz Kulesi v2.1</h1>
+      <p class="auth-sub">4 Özel Karakter • 1000 Kat • Bakım Yönetimi &amp; Multiplayer</p>
 
       <div class="tabs">
         <button id="tabLogin" type="button" class="tab-btn active-login">Giriş Yap</button>
@@ -304,7 +334,7 @@
     <header class="topbar">
       <div class="top-row">
         <div class="user-info">
-          <span style="font-size:20px;">🧊</span>
+          <span id="hudCharEmoji" style="font-size:20px;">⚡</span>
           <div style="min-width:0;">
             <div class="user-name-row">
               <span id="hudMemberNo" style="font-size:10px;color:#38bdf8;font-weight:900;">#1</span>
@@ -327,9 +357,10 @@
 
       <div class="nav-btns">
         <div class="nav-group">
+          <button id="btnCharSelect" type="button" class="btn nav-btn nav-char">🎭 Karakter</button>
           <button id="btnMultiplayer" type="button" class="btn nav-btn nav-mp">⚔️ Multiplayer</button>
           <button id="btnMarket" type="button" class="btn nav-btn nav-market">🛒 Market</button>
-          <button id="btnUpdates" type="button" class="btn nav-btn">📋 Notlar</button>
+          <button id="btnUpdates" type="button" class="btn nav-btn">📋 v2.1</button>
           <button id="btnLeaders" type="button" class="btn nav-btn">🏆 Sıralama</button>
           <button id="btnPassword" type="button" class="btn nav-btn">🔑 Şifre</button>
           <button id="btnContactAdmin" type="button" class="btn nav-btn">📩 Bildirim</button>
@@ -352,25 +383,26 @@
 
       <div id="gameOverlay" class="overlay">
         <div class="overlay-card">
-          <div id="ovIcon" style="font-size:36px;margin-bottom:4px;">🧊</div>
-          <h2 id="ovTitle" style="margin:0;font-size:18px;font-weight:900;color:#67e8f9;">Tırmanışa Hazır Mısın?</h2>
-          <p id="ovSub" style="margin:6px 0 0;font-size:12px;color:#cbd5e1;line-height:1.45;">
-            1000 Katlık Kule • 100 Farklı Taş Türü<br/>
-            Tek kişilik oyna veya <strong>⚔️ Multiplayer</strong> ile 8 kişilik oda kur!
+          <div id="ovIcon" style="font-size:34px;margin-bottom:4px;">⚡</div>
+          <h2 id="ovTitle" style="margin:0;font-size:17px;font-weight:900;color:#67e8f9;">Tırmanışa Hazır Mısın?</h2>
+          <p id="ovSub" style="margin:6px 0 0;font-size:11px;color:#cbd5e1;line-height:1.45;">
+            Aktif Karakter: <strong id="ovCharName" style="color:#fde047;">⚡ Pikaçu</strong><br/>
+            Yeteneklerini kullan, 1000 kata tırman veya <strong>⚔️ Multiplayer</strong> odasına katıl!
           </p>
           <div id="ovStats" class="ov-stats hidden">
             <div>
               <div style="font-size:10px;color:#94a3b8;">Ulaşılan Kat</div>
-              <div id="ovFloor" style="font-size:16px;font-weight:900;color:#67e8f9;">0</div>
+              <div id="ovFloor" style="font-size:15px;font-weight:900;color:#67e8f9;">0</div>
             </div>
             <div>
               <div style="font-size:10px;color:#94a3b8;">Kazanılan Puan &amp; EXP</div>
-              <div id="ovEarned" style="font-size:15px;font-weight:900;color:#fcd34d;">+0 🪙</div>
+              <div id="ovEarned" style="font-size:14px;font-weight:900;color:#fcd34d;">+0 🪙</div>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-            <button id="startRunBtn" type="button" class="btn btn-primary">🚀 Tek Kişilik Başlat</button>
-            <button id="reviveRunBtn" type="button" class="btn act-gold hidden" style="padding:11px;font-size:13px;">💖 Canlandır ve Devam Et (<span id="reviveBtnCount">0</span>)</button>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:12px;">
+            <button id="startRunBtn" type="button" class="btn btn-primary">🚀 Oyunu Başlat</button>
+            <button id="ovOpenCharBtn" type="button" class="btn nav-char" style="padding:9px;font-size:12px;color:#fff;">🎭 Karakter &amp; Yetenek Seç</button>
+            <button id="reviveRunBtn" type="button" class="btn act-gold hidden" style="padding:10px;font-size:12px;">💖 Canlandır ve Devam Et (<span id="reviveBtnCount">0</span>)</button>
           </div>
         </div>
       </div>
@@ -379,13 +411,21 @@
     </div>
 
     <div class="controls-bar">
+      <!-- Karakter Özel Yetenek Tuşları -->
+      <div class="ctrl-skill-row">
+        <button id="btnSkill1" type="button" class="btn sk-btn">⚡ Yetenek 1</button>
+        <button id="btnSkill2" type="button" class="btn sk-btn">🛡️ Yetenek 2</button>
+        <span id="passiveSkillBadge" style="font-size:10px;font-weight:800;color:#a5b4fc;padding:0 6px;white-space:nowrap;">Pasif: Çift Zıplama</span>
+      </div>
+      <!-- Market Güçlendiricileri -->
       <div class="ctrl-power-row">
         <button id="touchHammer" type="button" class="btn pu-btn ctrl-hammer hidden">🔨 ÇEKİÇ (<span id="hammerCount">0</span>)</button>
         <button id="touchBigStone" type="button" class="btn pu-btn ctrl-bigstone">🪨 BÜYÜT (<span id="bigStoneCount">0</span>)</button>
-        <button id="touchLollipop" type="button" class="btn pu-btn ctrl-lollipop" disabled>🍭 LOLİPOP (<span id="lollipopCount">0</span>)</button>
+        <button id="touchLollipop" type="button" class="btn pu-btn ctrl-lollipop">🍭 LOLİPOP (<span id="lollipopCount">0</span>)</button>
         <button id="touchAutoJump" type="button" class="btn pu-btn" style="background:#0f172a;border:1px solid #38bdf8;color:#7dd3fc;">🤖 OTO (<span id="autoJumpCount">0</span>)</button>
         <button id="touchLaunch" type="button" class="btn pu-btn ctrl-launch">🚀 FIRLAT</button>
       </div>
+      <!-- Büyük Sağ / Sol ve Zıpla -->
       <div class="ctrl-main-row">
         <div class="ctrl-dir-group">
           <button id="touchLeft" type="button" class="btn ctrl-dir">◀</button>
@@ -397,18 +437,31 @@
   </div>
 </div>
 
+<!-- CHARACTER SELECT MODAL -->
+<div id="charModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" style="color:#67e8f9;">🎭 Karakter &amp; Özel Yetenek Seçimi</h2>
+        <div style="font-size:11px;color:#94a3b8;">Her karakterin kendine özgü 3 özel yeteneği vardır</div>
+      </div>
+      <button id="closeCharBtn" type="button" class="modal-close">✕</button>
+    </div>
+    <div id="charGrid" class="modal-body"></div>
+  </div>
+</div>
+
 <!-- MULTIPLAYER MODAL -->
 <div id="mpModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="modal-head">
       <div>
         <h2 class="modal-title" style="color:#f472b6;">⚔️ Multiplayer Oda Sistemi (Max 8 Kişi)</h2>
-        <div style="font-size:11px;color:#94a3b8;">2 Grup • Renk Seçimi • Hazır Onayı • Çekiç Kullanımı</div>
+        <div style="font-size:11px;color:#94a3b8;">2 Grup • Renk Seçimi • Hazır Onayı • Çekiç &amp; Yetenekler</div>
       </div>
       <button id="closeMpBtn" type="button" class="modal-close">✕</button>
     </div>
 
-    <!-- Lobby View -->
     <div id="mpLobbyView" class="modal-body">
       <div class="list-card" style="border-color:#8b5cf6;">
         <div style="font-size:13px;font-weight:900;color:#e9d5ff;">➕ Yeni Yarışma Odası Kur</div>
@@ -434,7 +487,6 @@
       <div id="mpRoomList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
-    <!-- Active Room View -->
     <div id="mpRoomView" class="modal-body hidden">
       <div class="list-card" style="border-color:#ec4899;">
         <div class="list-card-row">
@@ -454,14 +506,14 @@
       <div class="mp-teams-grid">
         <div class="team-col">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span class="team-a-head" style="margin:0;">🔵 1. GRUP (Mavi)</span>
+            <span style="color:#38bdf8;font-size:12px;font-weight:900;">🔵 1. GRUP</span>
             <button id="btnJoinTeamA" type="button" class="btn act-btn act-sky" style="padding:3px 7px;font-size:10px;">Geç</button>
           </div>
           <div id="teamAList"></div>
         </div>
         <div class="team-col">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span class="team-b-head" style="margin:0;">🔴 2. GRUP (Kırmızı)</span>
+            <span style="color:#fb7185;font-size:12px;font-weight:900;">🔴 2. GRUP</span>
             <button id="btnJoinTeamB" type="button" class="btn act-btn act-red" style="padding:3px 7px;font-size:10px;">Geç</button>
           </div>
           <div id="teamBList"></div>
@@ -495,21 +547,24 @@
 <div id="updatesModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="modal-head">
-      <h2 class="modal-title" style="color:#67e8f9;">📋 v2.0 Güncelleme Notları</h2>
+      <h2 class="modal-title" style="color:#67e8f9;">📋 v2.1 Güncelleme Notları</h2>
       <button id="closeUpdatesBtn" type="button" class="modal-close">✕</button>
     </div>
-    <div class="modal-body" style="font-size:12px;line-height:1.55;color:#cbd5e1;">
+    <div class="modal-body" style="font-size:12px;line-height:1.5;color:#cbd5e1;">
       <div class="list-card">
-        <strong style="color:#f472b6;">⚔️ Multiplayer Yarışma Sistemi</strong>
-        <div>• Oda numarası ve isteğe bağlı şifre ile max 8 kişilik, 2 gruplu (1-1'den 4-4'e ve 1-3 gibi asimetrik) yarışma odaları eklendi.<br/>• Tüm oyuncular "Hazırım" demeden oda sahibi oyunu başlatamaz.<br/>• Admin odaya girdiğinde yanıp sönen altın ışık efektiyle görünür. Çekiç ürünü ile rakiplerin taşları kırılabilir!</div>
+        <strong style="color:#fde047;">🎭 4 Yeni Karakter &amp; 12 Özel Yetenek</strong>
+        <div>• <strong>⚡ Pikaçu:</strong> Yıldırım (5sn sersemletme), Çift Zıplama, Elektrik Kalkanı (3sn).<br/>
+        • <strong>🦍 Goril:</strong> Dev Yumruk, Demir Deri (5sn koruma), Güçlü Zıplama.<br/>
+        • <strong>🐰 Tavşan:</strong> Süper Hız (4sn), Uzun Zıplama, Havada Yön Değiştirme.<br/>
+        • <strong>🐉 Ejderha:</strong> Alev Topu, Ejderha Öfkesi (%50 güç/puan), Ateş Patlaması.</div>
       </div>
       <div class="list-card">
-        <strong style="color:#fcd34d;">🎖️ Üyelik No, 250 Seviye, Roma Rakamlı Rütbeler &amp; GOLD</strong>
-        <div>• Admin hariç #1'den başlayan sıralı üyelik numaraları.<br/>• 1-250 Seviye aralığı ve Asker1..50, Komando51..100, Paşa I .. Paşa CL rütbe sistemi.<br/>• 10.000.000 puana <strong>GOLD Üyelik</strong>: Sınırsız tüm market ürünleri, 10x puan, +10 seviye ve +10 rütbe kademesi!</div>
+        <strong style="color:#f59e0b;">🔧 Bakım Modu &amp; Güvenlik Kaydı</strong>
+        <div>• Ana Admin ve yetkilendirdiği kişiler bakım sebebini ve tahmini bitiş süresini girerek bakımı açabilir veya Acil Bakım başlatabilir.<br/>• Bakımda yalnızca izinli kullanıcılar oyuna girebilir; diğer oyuncuların verileri korunur ve tüm işlemler güvenlik kaydında tutulur.</div>
       </div>
       <div class="list-card">
-        <strong style="color:#38bdf8;">🪨 1000 Katlık 100 Farklı Taş &amp; Yeni Market</strong>
-        <div>• 10 bölüm halinde 1000 kata kadar özel efektli ve HP çarpanlı taşlar eklendi.<br/>• Standart ürünler 5.000 🪙, Taş Büyütme 150.000 🪙, Canlandırma 200.000 🪙.</div>
+        <strong style="color:#38bdf8;">👑 Ana Admin İsim Değiştirme &amp; Kota Koruması</strong>
+        <div>• Ana Admin kendisi dahil tüm üyelerin kullanıcı adını değiştirebilir.<br/>• Yetkili üyeler birbirine müdahale edemez; yalnızca Ana Admin tüm yetkililere müdahale edebilir.</div>
       </div>
     </div>
   </div>
@@ -554,28 +609,47 @@
     <div class="modal-head">
       <div>
         <h2 class="modal-title" id="adminPanelTitle">👑 Yönetim Paneli</h2>
-        <div style="font-size:11px;color:#94a3b8;" id="adminRoleSub">Yetkine göre kullanıcı, etkinlik ve bildirim yönetimi</div>
+        <div style="font-size:11px;color:#94a3b8;">Üyeler, Bakım Modu, Etkinlikler ve Güvenlik Kayıtları</div>
       </div>
       <button id="closeAdminBtn" type="button" class="modal-close">✕</button>
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <button id="btnFilterOnline" type="button" class="btn act-btn act-green">🟢 Online (<span id="onlineCountBadge">0</span>)</button>
+        <button id="btnToggleMaintBox" type="button" class="btn act-btn act-amber hidden">🔧 Bakım Yönetimi</button>
         <button id="btnRefreshAdmin" type="button" class="btn act-btn act-sky">🔄 Yenile</button>
       </div>
-      <span id="cloudStatusText" style="font-size:11px;color:#94a3b8;">Bulut: Bağlanıyor...</span>
+      <span id="cloudStatusText" style="font-size:10px;color:#94a3b8;">Bulut: Hazır</span>
+    </div>
+
+    <!-- BAKIM MODU YÖNETİM BÖLÜMÜ -->
+    <div id="maintManageBox" class="list-card hidden" style="border-color:#f59e0b;margin-bottom:8px;">
+      <div class="list-card-row">
+        <strong style="font-size:12px;color:#fcd34d;">🔧 Bakım Modu Kontrolü (<span id="maintStateLabel" style="color:#34d399;">KAPALI</span>)</strong>
+        <button id="btnEmergencyMaint" type="button" class="btn act-btn act-red">⚡ ACİL BAKIM</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input id="maintReasonInput" type="text" placeholder="Bakım sebebi..." style="flex:1;min-width:130px;padding:6px 9px;border-radius:9px;background:#0f172a;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+        <input id="maintEndInput" type="text" placeholder="Tahmini bitiş (Örn: 18:30)" style="width:135px;padding:6px 9px;border-radius:9px;background:#0f172a;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="btnMaintOn" type="button" class="btn act-btn act-amber" style="flex:1;">🔒 Bakımı Başlat</button>
+        <button id="btnMaintOff" type="button" class="btn act-btn act-green" style="flex:1;">🔓 Bakımı Bitir</button>
+      </div>
+      <div style="font-size:10px;font-weight:900;color:#94a3b8;margin-top:2px;">📜 Güvenlik Kayıtları (Son İşlemler):</div>
+      <div id="maintLogsList" style="max-height:80px;overflow-y:auto;font-size:10px;color:#cbd5e1;background:#0f172a;padding:6px;border-radius:8px;"></div>
     </div>
 
     <div id="adminUserList" class="modal-body"></div>
 
-    <!-- Hesap Aç (Admin & Yardımcı Lider) -->
+    <!-- Hesap Aç -->
     <div id="adminCreateBox" style="margin-top:8px;border-top:1px solid #1e293b;padding-top:8px;">
-      <div style="font-size:12px;font-weight:900;color:#34d399;margin-bottom:6px;">➕ Hesap Aç &amp; Yetkilendir</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <input id="admNewUser" type="text" autocapitalize="none" placeholder="Kullanıcı adı" style="flex:1;min-width:100px;padding:7px 9px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;outline:none;" />
-        <input id="admNewPass" type="text" autocapitalize="none" placeholder="Şifre" style="width:80px;padding:7px 9px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;outline:none;" />
-        <select id="admNewRole" style="padding:7px 8px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fcd34d;font-size:12px;font-weight:800;outline:none;">
+      <div style="font-size:11px;font-weight:900;color:#34d399;margin-bottom:5px;">➕ Hesap Aç &amp; Yetkilendir</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <input id="admNewUser" type="text" autocapitalize="none" placeholder="Kullanıcı adı" style="flex:1;min-width:95px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+        <input id="admNewPass" type="text" autocapitalize="none" placeholder="Şifre" style="width:75px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+        <select id="admNewRole" style="padding:6px 7px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fcd34d;font-size:11px;font-weight:800;outline:none;">
           <option value="user">👤 Oyuncu</option>
           <option value="novice">🌱 Çömez</option>
           <option value="soldier">🪖 Asker</option>
@@ -583,32 +657,32 @@
           <option value="coleader">🛡️ Yardımcı Lider</option>
           <option id="optRoleAdmin" value="admin">👑 Admin</option>
         </select>
-        <button id="btnAdmCreateUser" type="button" class="btn act-btn act-green" style="padding:7px 12px;">Oluştur</button>
+        <button id="btnAdmCreateUser" type="button" class="btn act-btn act-green" style="padding:6px 11px;">Oluştur</button>
       </div>
     </div>
 
-    <!-- Etkinlik & Bilgilendirme (Çömez, Asker, Komutan, Y.Lider, Admin) -->
+    <!-- Etkinlik & Bilgilendirme -->
     <div id="adminEventBox" style="margin-top:8px;border-top:1px solid #1e293b;padding-top:8px;">
-      <div style="font-size:12px;font-weight:900;color:#fcd34d;margin-bottom:6px;">🚀 Etkinlik &amp; Bilgilendirme Yayınla</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <select id="liveMultSelect" style="padding:7px 8px;border-radius:10px;background:#020617;border:1px solid #334155;color:#67e8f9;font-size:12px;font-weight:800;outline:none;">
+      <div style="font-size:11px;font-weight:900;color:#fcd34d;margin-bottom:5px;">🚀 Etkinlik &amp; Bilgilendirme Yayınla</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <select id="liveMultSelect" style="padding:6px 7px;border-radius:9px;background:#020617;border:1px solid #334155;color:#67e8f9;font-size:11px;font-weight:800;outline:none;">
           <option value="1">1x Puan</option>
-          <option value="2">2x Puan Etkinliği</option>
-          <option value="3">3x Mega Puan</option>
-          <option value="5">5x Süper Etkinlik</option>
+          <option value="2">2x Etkinlik</option>
+          <option value="3">3x Mega</option>
+          <option value="5">5x Süper</option>
         </select>
-        <input id="broadcastInput" type="text" placeholder="Bilgilendirme mesajı (girişte ve oyun sonunda çıkar)..." style="flex:1;min-width:140px;padding:7px 9px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;outline:none;" />
-        <button id="btnBroadcast" type="button" class="btn act-btn act-amber" style="padding:7px 12px;">Yayınla</button>
+        <input id="broadcastInput" type="text" placeholder="Bilgilendirme mesajı..." style="flex:1;min-width:130px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+        <button id="btnBroadcast" type="button" class="btn act-btn act-amber" style="padding:6px 11px;">Yayınla</button>
       </div>
     </div>
 
-    <!-- Gelen Bildirimler (Asker, Komutan, Y.Lider, Admin) -->
+    <!-- Gelen Bildirimler -->
     <div id="adminInboxWrap" style="margin-top:8px;border-top:1px solid #1e293b;padding-top:8px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-size:12px;font-weight:900;color:#67e8f9;">📩 Gelen Bildirimler (<span id="inboxCount">0</span>)</span>
-        <button id="btnClearInbox" type="button" class="btn act-btn act-red" style="padding:3px 8px;font-size:10px;">Temizle</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:11px;font-weight:900;color:#67e8f9;">📩 Gelen Bildirimler (<span id="inboxCount">0</span>)</span>
+        <button id="btnClearInbox" type="button" class="btn act-btn act-red" style="padding:3px 7px;font-size:10px;">Temizle</button>
       </div>
-      <div id="adminInboxList" style="max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;"></div>
+      <div id="adminInboxList" style="max-height:95px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
     </div>
   </div>
 </div>
@@ -630,14 +704,14 @@
       </div>
       <div class="field">
         <label for="mailBody">Mesajın</label>
-        <textarea id="mailBody" rows="4" placeholder="Mesajını buraya yaz..." style="width:100%;padding:11px 14px;border-radius:12px;background:#020617;border:1px solid #334155;color:#fff;font-size:15px;font-family:inherit;outline:none;resize:vertical;"></textarea>
+        <textarea id="mailBody" rows="4" placeholder="Mesajını buraya yaz..." style="width:100%;padding:10px 12px;border-radius:12px;background:#020617;border:1px solid #334155;color:#fff;font-size:14px;font-family:inherit;outline:none;resize:vertical;"></textarea>
       </div>
       <button id="sendMailBtn" type="button" class="btn btn-primary">📩 Bildirim Gönder</button>
     </form>
   </div>
 </div>
 
-<!-- ANNOUNCEMENT / UPDATE POPUP -->
+<!-- ANNOUNCEMENT POPUP -->
 <div id="announceModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:360px;text-align:center;">
     <div style="font-size:34px;margin-bottom:6px;">📢</div>
@@ -655,6 +729,38 @@
   };
   const CLOUD_ENABLED = Boolean(FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.apiKey);
   const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+
+  // --- 4 Karakter & 12 Özel Yetenek ---
+  const CHARACTERS = {
+    pikachu: {
+      id: 'pikachu', name: 'Pikaçu', emoji: '⚡', color: '#facc15',
+      specialty: 'Elektrik ve çeviklik',
+      skill1: { name: '⚡ Yıldırım', desc: 'Rakipleri 5 sn sersemletir', cd: 12 },
+      skill2: { name: '🛡️ Elektrik Kalkanı', desc: '3 sn engellerden korunur', cd: 10 },
+      passive: 'Çift Zıplama (Havada 2. kez zıplar)'
+    },
+    gorilla: {
+      id: 'gorilla', name: 'Goril', emoji: '🦍', color: '#94a3b8',
+      specialty: 'Güç ve dayanıklılık',
+      skill1: { name: '👊 Dev Yumruk', desc: 'Önündeki engelleri parçalar', cd: 9 },
+      skill2: { name: '🛡️ Demir Deri', desc: '5 sn dayanıklılık & sabit duruş', cd: 11 },
+      passive: 'Güçlü Zıplama (+%20 Zıplama Gücü)'
+    },
+    rabbit: {
+      id: 'rabbit', name: 'Tavşan', emoji: '🐰', color: '#f472b6',
+      specialty: 'Hız ve çeviklik',
+      skill1: { name: '💨 Süper Hız', desc: '4 sn çok hızlı hareket eder', cd: 9 },
+      skill2: { name: '🔄 Havada Yön Değiştir', desc: 'Havada anında yön çevirir', cd: 5 },
+      passive: 'Uzun Zıplama (+%28 Yatay Sıçrama)'
+    },
+    dragon: {
+      id: 'dragon', name: 'Ejderha', emoji: '🐉', color: '#ef4444',
+      specialty: 'Ateş ve saldırı',
+      skill1: { name: '🔥 Alev Topu', desc: 'Önündeki engelleri yakıp yok eder', cd: 9 },
+      skill2: { name: '💥 Ateş Patlaması', desc: 'Çevredeki tüm engelleri temizler', cd: 13 },
+      passive: 'Ejderha Öfkesi (+%50 Güç & Ekstra Puan)'
+    }
+  };
 
   // --- Sound Engine ---
   class SoundFX {
@@ -682,10 +788,10 @@
         o.type = 'sawtooth'; o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(980, now + 0.25);
         g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
         o.start(now); o.stop(now + 0.29);
-      } else if (type === 'coin') {
-        o.type = 'triangle'; o.frequency.setValueAtTime(880, now); o.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
-        g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        o.start(now); o.stop(now + 0.15);
+      } else if (type === 'coin' || type === 'skill') {
+        o.type = 'triangle'; o.frequency.setValueAtTime(780, now); o.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        o.start(now); o.stop(now + 0.17);
       } else if (type === 'combo') {
         o.type = 'triangle'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(1040, now + 0.14);
         g.gain.setValueAtTime(0.13, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
@@ -703,7 +809,7 @@
   }
   const sfx = new SoundFX();
 
-  // --- Level & Rank System (1-250, Roma Rakamlı Paşa Rütbeleri) ---
+  // --- Level & Rank System (1-250) ---
   function toRoman(num) {
     if (num <= 0) return 'I';
     const vals = [100, 90, 50, 40, 10, 9, 5, 4, 1];
@@ -716,9 +822,7 @@
   }
 
   function calcLevelFromExp(exp) {
-    // Dengeli kademeli ilerleme: kolay değil ama zor da değil (Max 250)
-    let lv = 1;
-    let req = 0;
+    let lv = 1, req = 0;
     while (lv < 250) {
       const step = 450 + lv * 140;
       if (exp >= req + step) { req += step; lv++; }
@@ -741,7 +845,7 @@
   }
 
   const ROLE_LABELS = {
-    admin: '👑 Admin',
+    admin: '👑 Ana Admin',
     coleader: '🛡️ Yardımcı Lider',
     commander: '🎖️ Komutan',
     soldier: '🪖 Asker',
@@ -749,144 +853,144 @@
     user: '👤 Oyuncu'
   };
 
-  function getPermissions(role) {
+  function isMainAdminUser(u) {
+    return u && (u.isMainAdmin === true || (u.username && u.username.toLowerCase() === 'admin'));
+  }
+
+  function getPermissions(u) {
+    if (!u) return {};
+    const role = u.role || 'user';
+    const isMain = isMainAdminUser(u);
     return {
-      isStaff: ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(role),
-      canEvent: ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(role),
-      canInbox: ['admin', 'coleader', 'commander', 'soldier'].includes(role),
-      canPoints: ['admin', 'coleader', 'commander'].includes(role),
-      canLevel: ['admin', 'coleader'].includes(role),
-      canRole: ['admin', 'coleader'].includes(role),
-      canAdminRole: role === 'admin',
-      canBanDelete: ['admin', 'coleader'].includes(role),
-      canGold: role === 'admin'
+      isMain,
+      isStaff: isMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(role),
+      canEvent: isMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(role),
+      canInbox: isMain || ['admin', 'coleader', 'commander', 'soldier'].includes(role),
+      canPoints: isMain || ['admin', 'coleader', 'commander'].includes(role),
+      canLevel: isMain || ['admin', 'coleader'].includes(role),
+      canRole: isMain || ['admin', 'coleader'].includes(role),
+      canAdminRole: isMain,
+      canBanDelete: isMain || ['admin', 'coleader'].includes(role),
+      canGold: isMain || role === 'admin',
+      canRename: isMain,
+      canMaint: isMain || Boolean(u.canMaint)
     };
   }
 
-  // --- 1000 Kat Taş Durumları & Mekanikleri ---
+  // --- 1000 Kat Taş Durumları ---
   const STONE_TIERS = [
-    // Bölüm 1: Temel Elementler (1-100)
-    [1, 10, 'Standart Taş', '#38bdf8', 1.0, 'none', 'Temel zıplama taşı'],
-    [11, 20, 'Buzlu Taş', '#bae6fd', 1.2, 'ice_slow', 'Hızı %25 yavaşlatır'],
-    [21, 30, 'Ateşli Taş', '#f97316', 1.2, 'fire_dot', 'Sıcaklık etkisi verir'],
-    [31, 40, 'Buz ve Ateşli Taş', '#fb7185', 1.3, 'ice_fire', 'Buz & Ateş karışımı'],
-    [41, 50, 'Elektrikli Taş', '#facc15', 1.3, 'electric', '0.5 sn kısa şok verir'],
-    [51, 60, 'Zehirli Taş', '#4ade80', 1.3, 'poison', 'Zehir bulutu bırakır'],
-    [61, 70, 'Elektrik ve Zehirli Taş', '#a3e635', 1.4, 'elec_poison', 'Şok + Zehir etkisi'],
-    [71, 80, 'Rüzgar / Fırtına Taşı', '#e2e8f0', 1.4, 'wind', 'Yörüngeyi hafif iter'],
-    [81, 90, 'Toprak / Kaya Taşı', '#a8a29e', 1.8, 'earth', 'Ekstra ağır kaya'],
-    [91, 100, 'Dört Elementli Taş', '#c084fc', 2.0, 'quad_elem', 'Buz, ateş, elektrik, zehir'],
-    // Bölüm 2: Fiziksel ve Savunma (101-200)
-    [101, 110, 'Demir Kaplı Taş', '#94a3b8', 2.2, 'armor', 'Zırhlı yüzey'],
-    [111, 120, 'Dikenli Taş', '#f43f5e', 1.5, 'thorn', 'Sekme tepkisi verir'],
-    [121, 130, 'Demir ve Dikenli Taş', '#fb7185', 2.3, 'armor_thorn', 'Zırh + Diken'],
-    [131, 140, 'Çelik Zırhlı Taş', '#cbd5e1', 2.5, 'steel', 'Yüksek dayanıklılık'],
-    [141, 150, 'Patlayıcı Taş', '#ef4444', 1.0, 'bomb', 'Yüksek geri tepme zıplaması'],
-    [151, 160, 'Çelik ve Patlayıcı Taş', '#fb923c', 2.4, 'steel_bomb', 'Zırh + Patlama'],
-    [161, 170, 'Yankı / Ses Taşı', '#2dd4bf', 1.6, 'echo', 'Ses dalgası titreşimi'],
-    [171, 180, 'Manyetik Taş', '#818cf8', 1.7, 'magnet', 'Oyuncuyu merkeze çeker'],
-    [181, 190, 'Ayna / Yansıtıcı Taş', '#f0f9ff', 2.0, 'mirror', 'Yüksek yansıtma gücü'],
-    [191, 200, 'Ağır Kale Taşı', '#64748b', 2.8, 'fortress', 'Zırhlı, dikenli, yansıtıcı'],
-    // Bölüm 3: Kristal ve Değerli Maden (201-300)
-    [201, 210, 'Kuvars Taşı', '#fbcfe8', 1.8, 'quartz', '+Ekstra Altın düşürür'],
-    [211, 220, 'Ametist Taşı', '#c084fc', 1.8, 'amethyst', '+Enerji / Kombo bonusu'],
-    [221, 230, 'Zümrüt Taşı', '#10b981', 1.8, 'emerald', '+Ekstra EXP kazandırır'],
-    [231, 240, 'Yakut Taşı', '#e11d48', 2.0, 'ruby', 'Kızıl aura güçlendirmesi'],
-    [241, 250, 'Safir Taşı', '#2563eb', 2.0, 'sapphire', 'Mavi kristal dengesi'],
-    [251, 260, 'Yakut ve Safir Taş', '#9333ea', 2.2, 'ruby_sapphire', 'Çift kristal aurası'],
-    [261, 270, 'Obsidyen Taş', '#312e81', 3.0, 'obsidian', 'Ağır volkanik cam'],
-    [271, 280, 'Elmas Taş', '#67e8f9', 3.2, 'diamond', 'Parlak elmas sekmesi'],
-    [281, 290, 'Obsidyen ve Elmas Taş', '#38bdf8', 3.2, 'obs_dia', 'Sert kristal birleşimi'],
-    [291, 300, 'Prizma / Gökkuşağı Taşı', '#f472b6', 3.4, 'prism', 'Gökkuşağı puan çarpanı'],
-    // Bölüm 4: Doğa ve Bataklık (301-400)
-    [301, 310, 'Yosunlu Taş', '#65a30d', 1.9, 'moss', 'Kaygan yosun yüzeyi'],
-    [311, 320, 'Sarmaşıklı Taş', '#16a34a', 1.9, 'vine', 'Hafif tutucu sarmaşık'],
-    [321, 330, 'Asitli Taş', '#84cc16', 1.8, 'acid', 'Asit buharı yayar'],
-    [331, 340, 'Sarmaşıklı ve Asitli Taş', '#4d7c0f', 2.0, 'vine_acid', 'Doğa & Asit'],
-    [341, 350, 'Bataklık / Çamur Taşı', '#78350f', 2.0, 'mud', 'Yumuşak iniş (düşük sekme)'],
-    [351, 360, 'Mantar Sporlu Taş', '#d946ef', 1.7, 'spore', 'Spor bulutu saçar'],
-    [361, 370, 'Kristal Buz ve Asit Taşı', '#22d3ee', 2.1, 'ice_acid', 'Buzul asit'],
-    [371, 380, 'Kök Salan Taş', '#15803d', 2.4, 'root', 'Sabit kadim kök'],
-    [381, 390, 'Volkanik Kül Taşı', '#57534e', 2.2, 'ash', 'Kül bulutu çıkarır'],
-    [391, 400, 'Kadim Orman / Doğa Taşı', '#059669', 2.6, 'forest', 'Orman ruhu kutsaması'],
-    // Bölüm 5: Gölge ve Lanetli (401-500)
-    [401, 410, 'Gölgeli Taş', '#475569', 2.0, 'shadow', 'Yarı saydam gölge'],
-    [411, 420, 'Sisli / Hayalet Taş', '#94a3b8', 2.0, 'ghost', 'Yanıp sönen hayalet'],
-    [421, 430, 'Lanetli Taş', '#7e22ce', 2.2, 'cursed', 'Kısa süreli yön şaşırtma'],
-    [431, 440, 'Gölgeli ve Lanetli Taş', '#581c87', 2.3, 'shad_curse', 'Gölge laneti'],
-    [441, 450, 'Kemik / İskelet Taşı', '#e7e5e4', 2.3, 'bone', 'Kadim kemik platform'],
-    [451, 460, 'Kanlı Taş', '#991b1b', 2.3, 'blood', 'Kızıl enerji'],
-    [461, 470, 'Ruh Emici Taş', '#4c1d95', 2.5, 'soul', 'Kombo süresini kısaltır'],
-    [471, 480, 'Kanlı ve Ruh Emici Taş', '#881337', 2.6, 'blood_soul', 'Karanlık enerji'],
-    [481, 490, 'Kabus Taşı', '#311042', 3.0, 'nightmare', 'Kabus sisi'],
-    [491, 500, 'Uçurum / Karanlık Lord Taşı', '#1e1b4b', 3.5, 'darklord', 'Karanlık lord gücü'],
-    // Bölüm 6: Işık ve Kutsal (501-600)
-    [501, 510, 'Parlayan Taş', '#fef08a', 2.2, 'glow', 'Parlak ışık halesi'],
-    [511, 520, 'Güneş Taşı', '#f59e0b', 2.5, 'sun', 'Güneş enerjisi bonusu'],
-    [521, 530, 'Ay Taşı', '#bae6fd', 2.5, 'moon', 'Düşük yerçekimi zıplaması'],
-    [531, 540, 'Güneş ve Ay Taşı (Tutulma)', '#fde047', 2.7, 'eclipse', 'Tutulma dengesi'],
-    [541, 550, 'Işık / Lazer Taşı', '#38bdf8', 2.2, 'laser', 'Hızlı ışık sıçraması'],
-    [551, 560, 'Kutsal / Altın Taş', '#eab308', 2.6, 'holy_gold', 'Ekstra altın ödülü'],
-    [561, 570, 'Melek Tüyü / Beyaz Taş', '#ffffff', 2.4, 'feather', 'Tüy gibi yüksek zıplama'],
-    [571, 580, 'Kutsal ve Işık Saçan Taş', '#fef9c3', 2.8, 'holy_light', 'Kutsal parlaklık'],
-    [581, 590, 'İlahi Mühürlü Taş', '#fbbf24', 3.0, 'divine', 'Mühürlü kutsal taş'],
-    [591, 600, 'Cennet / Saf Işık Taşı', '#fffbeb', 3.3, 'heaven', 'Saf ışık gücü'],
-    // Bölüm 7: Zaman ve Mekan (601-700)
-    [601, 610, 'Kum Saati / Yavaşlatıcı Taş', '#d97706', 2.4, 'slow_time', 'Zamanı yavaşlatır'],
-    [611, 620, 'Hızlandırıcı / İvme Taşı', '#06b6d4', 2.4, 'fast_time', 'Süper ivme kazandırır'],
-    [621, 630, 'Işınlanan Taş', '#a855f7', 2.2, 'teleport', 'Temasta yatay yer değiştirir'],
-    [631, 640, 'Yavaşlatıcı ve Işınlanan Taş', '#c084fc', 2.5, 'slow_tp', 'Zaman & Işınlanma'],
-    [641, 650, 'Yerçekimi Taşı', '#4f46e5', 2.8, 'gravity', 'Güçlü çekim alanı'],
-    [651, 660, 'Boyutsal / Portal Taşı', '#ec4899', 2.6, 'portal', 'Portal sıçraması'],
-    [661, 670, 'Klon / Çoğalan Taş', '#14b8a6', 2.0, 'clone', 'İkiz platform etkisi'],
-    [671, 680, 'Yerçekimi ve Klon Taşı', '#6366f1', 2.8, 'grav_clone', 'Boyutsal çekim'],
-    [681, 690, 'Zaman Döngüsü Taşı', '#0ea5e9', 3.0, 'timeloop', 'Kombo süresini yeniler'],
-    [691, 700, 'Kronos / Zaman Lordu Taşı', '#fbbf24', 3.4, 'kronos', 'Zaman lordu hakimiyeti'],
-    // Bölüm 8: Kozmik ve Uzay (701-800)
-    [701, 710, 'Meteor Taşı', '#ea580c', 2.8, 'meteor', 'Hızlı hareketli meteor'],
-    [711, 720, 'Yıldız Tozu Taşı', '#fde047', 2.8, 'stardust', 'Yıldız tozu puanı'],
-    [721, 730, 'Plazma Taşı', '#e879f9', 3.2, 'plasma', 'Yüksek enerjili plazma'],
-    [731, 740, 'Meteor ve Plazma Taşı', '#f43f5e', 3.3, 'met_plas', 'Kozmik patlama'],
-    [741, 750, 'Nebula Taşı', '#8b5cf6', 3.2, 'nebula', 'Bulutsu süzülme'],
-    [751, 760, 'Süpernova Taşı', '#fb7185', 3.5, 'supernova', 'Dev yıldız sıçraması'],
-    [761, 770, 'Kara Delik Taşı', '#090d16', 4.0, 'blackhole', 'Merkeze çeken kara delik'],
-    [771, 780, 'Süpernova ve Kara Delik Taşı', '#4c1d95', 4.2, 'sn_bh', 'Kozmik tekillik'],
-    [781, 790, 'Galaksi Taşı', '#38bdf8', 4.0, 'galaxy', 'Galaktik hız'],
-    [791, 800, 'Evren Çekirdeği Taşı', '#facc15', 4.5, 'universe', 'Evrenin merkezi'],
-    // Bölüm 9: Kadim ve Mitolojik (801-900)
-    [801, 810, 'Runik Taş', '#2dd4bf', 3.2, 'rune', 'Kadim rün büyüsü'],
-    [811, 820, 'Ejderha Pulu Taşı', '#dc2626', 3.8, 'dragon', 'Ejderha ateşi sıçraması'],
-    [821, 830, 'Anka Kuşu Taşı', '#f97316', 3.8, 'phoenix', 'Küllerinden doğan güç'],
-    [831, 840, 'Ejderha ve Anka Taşı', '#ef4444', 4.0, 'drag_phx', 'Efsanevi ikili'],
-    [841, 850, 'Titan Taşı', '#78716c', 4.5, 'titan', 'Devasa Titan bloğu'],
-    [851, 860, 'Leviathan Taşı', '#0284c7', 4.2, 'leviathan', 'Derin deniz dalgası'],
-    [861, 870, 'Antik Mekanik / Golem Taşı', '#ca8a04', 4.5, 'golem', 'Mekanik yay fırlatması'],
-    [871, 880, 'Titan ve Golem Taşı', '#a16207', 4.6, 'tit_gol', 'Kadim devler'],
-    [881, 890, 'Kadim Mühür Taşı', '#a855f7', 4.5, 'ancient_seal', 'Mühürlü efsane'],
-    [891, 900, 'Olimpos / Efsanevi Taş', '#fde047', 4.8, 'olympus', 'Olimpos zirvesi'],
-    // Bölüm 10: Mutlak ve Kaos (901-1000)
-    [901, 910, 'Boşluk (Void) Taşı', '#1e1b4b', 4.0, 'void', 'Boyut boşluğu'],
-    [911, 920, 'Kaos Taşı', '#e11d48', 4.5, 'chaos', 'Rastgele kaos etkisi'],
-    [921, 930, 'Anti-Madde Taşı', '#06b6d4', 4.5, 'antimatter', 'Anti-madde itişi'],
-    [931, 940, 'Kaos ve Anti-Madde Taşı', '#be185d', 4.8, 'chaos_anti', 'Mutlak kararsızlık'],
-    [941, 950, 'Kıyamet Taşı', '#991b1b', 4.8, 'doomsday', 'Kıyamet dalgası'],
-    [951, 960, 'Gerçeklik Büken Taş', '#9333ea', 4.8, 'reality', 'Fizik kurallarını büker'],
-    [961, 970, 'Sonsuzluk Taşı', '#3b82f6', 5.0, 'infinity', 'Sonsuz enerji'],
-    [971, 980, 'Kıyamet ve Sonsuzluk Taşı', '#7f1d1d', 5.0, 'doom_inf', 'Sonsuz yıkım'],
-    [981, 990, 'Omega / Son Taş', '#f59e0b', 5.0, 'omega', 'Son aşama'],
-    [991, 1000, 'Mutlak Yaratılış ve Yıkım Taşı', '#ffffff', 5.0, 'absolute', 'Tüm 10 bölümün birleşimi!']
+    [1, 10, 'Standart Taş', '#38bdf8', 1.0, 'none'],
+    [11, 20, 'Buzlu Taş', '#bae6fd', 1.2, 'ice_slow'],
+    [21, 30, 'Ateşli Taş', '#f97316', 1.2, 'fire_dot'],
+    [31, 40, 'Buz ve Ateşli Taş', '#fb7185', 1.3, 'ice_fire'],
+    [41, 50, 'Elektrikli Taş', '#facc15', 1.3, 'electric'],
+    [51, 60, 'Zehirli Taş', '#4ade80', 1.3, 'poison'],
+    [61, 70, 'Elektrik ve Zehirli Taş', '#a3e635', 1.4, 'elec_poison'],
+    [71, 80, 'Rüzgar / Fırtına Taşı', '#e2e8f0', 1.4, 'wind'],
+    [81, 90, 'Toprak / Kaya Taşı', '#a8a29e', 1.8, 'earth'],
+    [91, 100, 'Dört Elementli Taş', '#c084fc', 2.0, 'quad_elem'],
+    [101, 110, 'Demir Kaplı Taş', '#94a3b8', 2.2, 'armor'],
+    [111, 120, 'Dikenli Taş', '#f43f5e', 1.5, 'thorn'],
+    [121, 130, 'Demir ve Dikenli Taş', '#fb7185', 2.3, 'armor_thorn'],
+    [131, 140, 'Çelik Zırhlı Taş', '#cbd5e1', 2.5, 'steel'],
+    [141, 150, 'Patlayıcı Taş', '#ef4444', 1.0, 'bomb'],
+    [151, 160, 'Çelik ve Patlayıcı Taş', '#fb923c', 2.4, 'steel_bomb'],
+    [161, 170, 'Yankı / Ses Taşı', '#2dd4bf', 1.6, 'echo'],
+    [171, 180, 'Manyetik Taş', '#818cf8', 1.7, 'magnet'],
+    [181, 190, 'Ayna / Yansıtıcı Taş', '#f0f9ff', 2.0, 'mirror'],
+    [191, 200, 'Ağır Kale Taşı', '#64748b', 2.8, 'fortress'],
+    [201, 210, 'Kuvars Taşı', '#fbcfe8', 1.8, 'quartz'],
+    [211, 220, 'Ametist Taşı', '#c084fc', 1.8, 'amethyst'],
+    [221, 230, 'Zümrüt Taşı', '#10b981', 1.8, 'emerald'],
+    [231, 240, 'Yakut Taşı', '#e11d48', 2.0, 'ruby'],
+    [241, 250, 'Safir Taşı', '#2563eb', 2.0, 'sapphire'],
+    [251, 260, 'Yakut ve Safir Taş', '#9333ea', 2.2, 'ruby_sapphire'],
+    [261, 270, 'Obsidyen Taş', '#312e81', 3.0, 'obsidian'],
+    [271, 280, 'Elmas Taş', '#67e8f9', 3.2, 'diamond'],
+    [281, 290, 'Obsidyen ve Elmas Taş', '#38bdf8', 3.2, 'obs_dia'],
+    [291, 300, 'Prizma / Gökkuşağı Taşı', '#f472b6', 3.4, 'prism'],
+    [301, 310, 'Yosunlu Taş', '#65a30d', 1.9, 'moss'],
+    [311, 320, 'Sarmaşıklı Taş', '#16a34a', 1.9, 'vine'],
+    [321, 330, 'Asitli Taş', '#84cc16', 1.8, 'acid'],
+    [331, 340, 'Sarmaşıklı ve Asitli Taş', '#4d7c0f', 2.0, 'vine_acid'],
+    [341, 350, 'Bataklık / Çamur Taşı', '#78350f', 2.0, 'mud'],
+    [351, 360, 'Mantar Sporlu Taş', '#d946ef', 1.7, 'spore'],
+    [361, 370, 'Kristal Buz ve Asit Taşı', '#22d3ee', 2.1, 'ice_acid'],
+    [371, 380, 'Kök Salan Taş', '#15803d', 2.4, 'root'],
+    [381, 390, 'Volkanik Kül Taşı', '#57534e', 2.2, 'ash'],
+    [391, 400, 'Kadim Orman / Doğa Taşı', '#059669', 2.6, 'forest'],
+    [401, 410, 'Gölgeli Taş', '#475569', 2.0, 'shadow'],
+    [411, 420, 'Sisli / Hayalet Taş', '#94a3b8', 2.0, 'ghost'],
+    [421, 430, 'Lanetli Taş', '#7e22ce', 2.2, 'cursed'],
+    [431, 440, 'Gölgeli ve Lanetli Taş', '#581c87', 2.3, 'shad_curse'],
+    [441, 450, 'Kemik / İskelet Taşı', '#e7e5e4', 2.3, 'bone'],
+    [451, 460, 'Kanlı Taş', '#991b1b', 2.3, 'blood'],
+    [461, 470, 'Ruh Emici Taş', '#4c1d95', 2.5, 'soul'],
+    [471, 480, 'Kanlı ve Ruh Emici Taş', '#881337', 2.6, 'blood_soul'],
+    [481, 490, 'Kabus Taşı', '#311042', 3.0, 'nightmare'],
+    [491, 500, 'Uçurum / Karanlık Lord Taşı', '#1e1b4b', 3.5, 'darklord'],
+    [501, 510, 'Parlayan Taş', '#fef08a', 2.2, 'glow'],
+    [511, 520, 'Güneş Taşı', '#f59e0b', 2.5, 'sun'],
+    [521, 530, 'Ay Taşı', '#bae6fd', 2.5, 'moon'],
+    [531, 540, 'Güneş ve Ay Taşı (Tutulma)', '#fde047', 2.7, 'eclipse'],
+    [541, 550, 'Işık / Lazer Taşı', '#38bdf8', 2.2, 'laser'],
+    [551, 560, 'Kutsal / Altın Taş', '#eab308', 2.6, 'holy_gold'],
+    [561, 570, 'Melek Tüyü / Beyaz Taş', '#ffffff', 2.4, 'feather'],
+    [571, 580, 'Kutsal ve Işık Saçan Taş', '#fef9c3', 2.8, 'holy_light'],
+    [581, 590, 'İlahi Mühürlü Taş', '#fbbf24', 3.0, 'divine'],
+    [591, 600, 'Cennet / Saf Işık Taşı', '#fffbeb', 3.3, 'heaven'],
+    [601, 610, 'Kum Saati / Yavaşlatıcı Taş', '#d97706', 2.4, 'slow_time'],
+    [611, 620, 'Hızlandırıcı / İvme Taşı', '#06b6d4', 2.4, 'fast_time'],
+    [621, 630, 'Işınlanan Taş', '#a855f7', 2.2, 'teleport'],
+    [631, 640, 'Yavaşlatıcı ve Işınlanan Taş', '#c084fc', 2.5, 'slow_tp'],
+    [641, 650, 'Yerçekimi Taşı', '#4f46e5', 2.8, 'gravity'],
+    [651, 660, 'Boyutsal / Portal Taşı', '#ec4899', 2.6, 'portal'],
+    [661, 670, 'Klon / Çoğalan Taş', '#14b8a6', 2.0, 'clone'],
+    [671, 680, 'Yerçekimi ve Klon Taşı', '#6366f1', 2.8, 'grav_clone'],
+    [681, 690, 'Zaman Döngüsü Taşı', '#0ea5e9', 3.0, 'timeloop'],
+    [691, 700, 'Kronos / Zaman Lordu Taşı', '#fbbf24', 3.4, 'kronos'],
+    [701, 710, 'Meteor Taşı', '#ea580c', 2.8, 'meteor'],
+    [711, 720, 'Yıldız Tozu Taşı', '#fde047', 2.8, 'stardust'],
+    [721, 730, 'Plazma Taşı', '#e879f9', 3.2, 'plasma'],
+    [731, 740, 'Meteor ve Plazma Taşı', '#f43f5e', 3.3, 'met_plas'],
+    [741, 750, 'Nebula Taşı', '#8b5cf6', 3.2, 'nebula'],
+    [751, 760, 'Süpernova Taşı', '#fb7185', 3.5, 'supernova'],
+    [761, 770, 'Kara Delik Taşı', '#090d16', 4.0, 'blackhole'],
+    [771, 780, 'Süpernova ve Kara Delik Taşı', '#4c1d95', 4.2, 'sn_bh'],
+    [781, 790, 'Galaksi Taşı', '#38bdf8', 4.0, 'galaxy'],
+    [791, 800, 'Evren Çekirdeği Taşı', '#facc15', 4.5, 'universe'],
+    [801, 810, 'Runik Taş', '#2dd4bf', 3.2, 'rune'],
+    [811, 820, 'Ejderha Pulu Taşı', '#dc2626', 3.8, 'dragon'],
+    [821, 830, 'Anka Kuşu Taşı', '#f97316', 3.8, 'phoenix'],
+    [831, 840, 'Ejderha ve Anka Taşı', '#ef4444', 4.0, 'drag_phx'],
+    [841, 850, 'Titan Taşı', '#78716c', 4.5, 'titan'],
+    [851, 860, 'Leviathan Taşı', '#0284c7', 4.2, 'leviathan'],
+    [861, 870, 'Antik Mekanik / Golem Taşı', '#ca8a04', 4.5, 'golem'],
+    [871, 880, 'Titan ve Golem Taşı', '#a16207', 4.6, 'tit_gol'],
+    [881, 890, 'Kadim Mühür Taşı', '#a855f7', 4.5, 'ancient_seal'],
+    [891, 900, 'Olimpos / Efsanevi Taş', '#fde047', 4.8, 'olympus'],
+    [901, 910, 'Boşluk (Void) Taşı', '#1e1b4b', 4.0, 'void'],
+    [911, 920, 'Kaos Taşı', '#e11d48', 4.5, 'chaos'],
+    [921, 930, 'Anti-Madde Taşı', '#06b6d4', 4.5, 'antimatter'],
+    [931, 940, 'Kaos ve Anti-Madde Taşı', '#be185d', 4.8, 'chaos_anti'],
+    [941, 950, 'Kıyamet Taşı', '#991b1b', 4.8, 'doomsday'],
+    [951, 960, 'Gerçeklik Büken Taş', '#9333ea', 4.8, 'reality'],
+    [961, 970, 'Sonsuzluk Taşı', '#3b82f6', 5.0, 'infinity'],
+    [971, 980, 'Kıyamet ve Sonsuzluk Taşı', '#7f1d1d', 5.0, 'doom_inf'],
+    [981, 990, 'Omega / Son Taş', '#f59e0b', 5.0, 'omega'],
+    [991, 1000, 'Mutlak Yaratılış ve Yıkım Taşı', '#ffffff', 5.0, 'absolute']
   ];
 
   function getStoneSpec(floorNum) {
-    if (floorNum <= 0) return { chapter: 0, name: 'Başlangıç Zemini', color: '#64748b', hpMult: 1.0, effect: 'none', desc: 'Güvenli zemin' };
+    if (floorNum <= 0) return { chapter: 0, name: 'Başlangıç Zemini', color: '#64748b', hpMult: 1.0, effect: 'none' };
     const f = ((floorNum - 1) % 1000) + 1;
     const chapter = Math.ceil(f / 100);
     for (const row of STONE_TIERS) {
       if (f >= row[0] && f <= row[1]) {
-        return { chapter, name: row[2], color: row[3], hpMult: row[4], effect: row[5], desc: row[6] };
+        return { chapter, name: row[2], color: row[3], hpMult: row[4], effect: row[5] };
       }
     }
-    return { chapter: 1, name: 'Standart Taş', color: '#38bdf8', hpMult: 1.0, effect: 'none', desc: 'Temel taş' };
+    return { chapter: 1, name: 'Standart Taş', color: '#38bdf8', hpMult: 1.0, effect: 'none' };
   }
 
   const LOLLIPOP_SECONDS = 6;
@@ -905,22 +1009,31 @@
     { id: 'autoJump10', name: '🤖 Otomatik Zıplama 10x', emoji: '🤖', desc: '10 zıplama boyunca yere değdiğin an otomatik zıplar (+10 Hak).', cost: 5000, type: 'consumable', charges: 10 }
   ];
 
-  // --- Storage & Member Number Assignment ---
-  const DB_KEY = 'buz_kulesi_users_v5';
-  const SESSION_KEY = 'buz_kulesi_session_v5';
+  // --- Storage & State ---
+  const DB_KEY = 'buz_kulesi_users_v6';
+  const SESSION_KEY = 'buz_kulesi_session_v6';
   let memoryUsers = null;
+
+  let maintenanceState = {
+    active: false,
+    reason: 'Sistem iyileştirmeleri yapılmaktadır.',
+    endTime: 'Belirtilmedi',
+    logs: []
+  };
 
   function ensureMemberNumbers(list) {
     let maxNo = 0;
     for (const u of list) {
-      if (u.username && u.username.toLowerCase() !== 'admin' && Number.isInteger(u.memberNo) && u.memberNo > maxNo) {
+      if (!isMainAdminUser(u) && Number.isInteger(u.memberNo) && u.memberNo > maxNo) {
         maxNo = u.memberNo;
       }
     }
     for (const u of list) {
       if (!u.username) continue;
-      if (u.username.toLowerCase() === 'admin') {
+      if (isMainAdminUser(u)) {
         u.memberNo = 0;
+        u.isMainAdmin = true;
+        u.role = 'admin';
       } else if (!Number.isInteger(u.memberNo) || u.memberNo <= 0) {
         maxNo++;
         u.memberNo = maxNo;
@@ -933,6 +1046,7 @@
       if (typeof u.bigStones !== 'number') u.bigStones = 0;
       if (typeof u.hammers !== 'number') u.hammers = 0;
       if (typeof u.exp !== 'number') u.exp = (u.bestFloor || 0) * 120;
+      if (!u.selectedChar || !CHARACTERS[u.selectedChar]) u.selectedChar = 'pikachu';
     }
     return list;
   }
@@ -940,22 +1054,18 @@
   function defaultSeed() {
     return ensureMemberNumbers([
       {
-        username: 'admin', pass: 'admin123', role: 'admin', memberNo: 0, banned: false, isGold: true,
+        username: 'admin', pass: 'admin123', role: 'admin', isMainAdmin: true, memberNo: 0,
+        banned: false, isGold: true, canMaint: true, maintBypass: true, selectedChar: 'dragon',
         points: 50000000, exp: 1500000, bestFloor: 142, online: false, lastSeen: 0,
         upgrades: { superJump: true, megaJump: true }, launches: { super: 5, mega: 5 },
         autoJumps: 10, lollipops: 5, revives: 5, bigStones: 5, hammers: 5
       },
       {
         username: 'buzkrali', pass: '1234', role: 'user', memberNo: 1, banned: false, isGold: false,
+        canMaint: false, maintBypass: false, selectedChar: 'pikachu',
         points: 12500, exp: 4200, bestFloor: 48, online: false, lastSeen: 0,
         upgrades: { superJump: true, megaJump: false }, launches: { super: 1, mega: 0 },
         autoJumps: 0, lollipops: 1, revives: 0, bigStones: 0, hammers: 1
-      },
-      {
-        username: 'oyuncu1', pass: '1234', role: 'user', memberNo: 2, banned: false, isGold: false,
-        points: 6000, exp: 1500, bestFloor: 22, online: false, lastSeen: 0,
-        upgrades: { superJump: false, megaJump: false }, launches: { super: 0, mega: 0 },
-        autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
       }
     ]);
   }
@@ -967,9 +1077,7 @@
       if (raw) {
         const list = JSON.parse(raw);
         if (Array.isArray(list) && list.length > 0) {
-          if (!list.some(u => u.username && u.username.toLowerCase() === 'admin')) {
-            list.unshift(defaultSeed()[0]);
-          }
+          if (!list.some(u => isMainAdminUser(u))) list.unshift(defaultSeed()[0]);
           memoryUsers = ensureMemberNumbers(list);
           return memoryUsers;
         }
@@ -987,6 +1095,7 @@
   let latestAnnounceText = '';
   try { lastSeenAnnounceId = localStorage.getItem('buz_kulesi_last_ann') || ''; } catch {}
   try { const r = localStorage.getItem('buz_kulesi_msgs_v1'); if (r) adminMessages = JSON.parse(r) || []; } catch {}
+  try { const m = localStorage.getItem('buz_kulesi_maint_v1'); if (m) maintenanceState = { ...maintenanceState, ...JSON.parse(m) }; } catch {}
 
   async function saveSingleUserToCloud(u) {
     if (!CLOUD_ENABLED || !u || !u.username) return;
@@ -1026,6 +1135,23 @@
     else if (currentUser) await saveSingleUserToCloud(currentUser);
   }
 
+  async function saveMaintenanceState(logEntry = '') {
+    if (logEntry) {
+      const stamp = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      maintenanceState.logs.unshift(`[${stamp}] ${logEntry}`);
+      if (maintenanceState.logs.length > 25) maintenanceState.logs.length = 25;
+    }
+    try { localStorage.setItem('buz_kulesi_maint_v1', JSON.stringify(maintenanceState)); } catch {}
+    if (!CLOUD_ENABLED) return;
+    try {
+      await fetch(`${FS_BASE}/buz_kulesi_meta/maintenance?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(maintenanceState) } } })
+      });
+    } catch {}
+  }
+
   async function saveMessageToCloud(msg) {
     try { localStorage.setItem('buz_kulesi_msgs_v1', JSON.stringify(adminMessages)); } catch {}
     if (!CLOUD_ENABLED) return;
@@ -1053,9 +1179,52 @@
     document.getElementById('announceModal').classList.remove('hidden');
   }
 
-  async function syncFromCloudIfEnabled() {
+  function enforceMaintenanceCheck() {
+    const screen = document.getElementById('maintenanceScreen');
+    if (!maintenanceState.active) {
+      screen.classList.add('hidden');
+      return false;
+    }
+    // Ana Admin veya özel izin verilenler bakımda girebilir
+    if (currentUser && (isMainAdminUser(currentUser) || currentUser.maintBypass || currentUser.canMaint)) {
+      screen.classList.add('hidden');
+      return false;
+    }
+    // Normal oyuncunun oturumunu ve verilerini güvenle koruyarak ekranı kitle
+    if (currentUser) {
+      if (game.running) {
+        currentUser.points += Math.floor(game.earnedPoints);
+        currentUser.exp = (currentUser.exp || 0) + Math.floor(game.earnedPoints);
+        if (game.floor > currentUser.bestFloor) currentUser.bestFloor = game.floor;
+        game.running = false;
+      }
+      currentUser.online = false;
+      saveUsers(users, currentUser);
+      currentUser = null;
+      setSessionUsername(null);
+      appView.classList.add('hidden');
+      authView.classList.remove('hidden');
+    }
+    document.getElementById('maintReasonDisplay').textContent = maintenanceState.reason || 'Sistem bakımı yapılmaktadır.';
+    document.getElementById('maintEndDisplay').textContent = maintenanceState.endTime || 'Belirtilmedi';
+    screen.classList.remove('hidden');
+    return true;
+  }
+
+  async function syncFromCloudIfEnabled(includeMessages = false) {
     if (!CLOUD_ENABLED) return;
     try {
+      // Önce bakım durumunu kontrol et (bakımdaysa normal oyuncular ekstra sorgu atmaz)
+      const maintRes = await fetch(`${FS_BASE}/buz_kulesi_meta/maintenance?key=${FIREBASE_CONFIG.apiKey}`);
+      if (maintRes.ok) {
+        const mData = await maintRes.json();
+        const rawM = mData?.fields?.payload?.stringValue;
+        if (rawM) {
+          try { maintenanceState = { ...maintenanceState, ...JSON.parse(rawM) }; } catch {}
+        }
+      }
+      if (enforceMaintenanceCheck()) return;
+
       const res = await fetch(`${FS_BASE}/buz_kulesi_users?pageSize=200&key=${FIREBASE_CONFIG.apiKey}`);
       const st = document.getElementById('cloudStatusText');
       const cb = document.getElementById('hudCloudBadge');
@@ -1081,7 +1250,7 @@
           if (raw) { try { cloudList.push(JSON.parse(raw)); } catch {} }
         }
         if (cloudList.length > 0) {
-          if (!cloudList.some(u => u.username && u.username.toLowerCase() === 'admin')) {
+          if (!cloudList.some(u => isMainAdminUser(u))) {
             const adm = defaultSeed()[0];
             cloudList.unshift(adm);
             await saveSingleUserToCloud(adm);
@@ -1090,7 +1259,7 @@
           memoryUsers = users;
           try { localStorage.setItem(DB_KEY, JSON.stringify(users)); } catch {}
           if (currentUser) {
-            const refreshed = users.find(u => u.username === currentUser.username);
+            const refreshed = users.find(u => u.username === currentUser.username || (isMainAdminUser(u) && isMainAdminUser(currentUser)));
             if (refreshed) {
               if (refreshed.banned) {
                 document.getElementById('btnLogout').click();
@@ -1104,17 +1273,19 @@
         }
       }
 
-      const mRes = await fetch(`${FS_BASE}/buz_kulesi_msgs?pageSize=50&key=${FIREBASE_CONFIG.apiKey}`);
-      if (mRes.ok) {
-        const mData = await mRes.json();
-        const mList = [];
-        for (const d of (mData.documents || [])) {
-          const raw = d?.fields?.payload?.stringValue;
-          if (raw) { try { mList.push(JSON.parse(raw)); } catch {} }
+      if (includeMessages) {
+        const mRes = await fetch(`${FS_BASE}/buz_kulesi_msgs?pageSize=40&key=${FIREBASE_CONFIG.apiKey}`);
+        if (mRes.ok) {
+          const mData = await mRes.json();
+          const mList = [];
+          for (const d of (mData.documents || [])) {
+            const raw = d?.fields?.payload?.stringValue;
+            if (raw) { try { mList.push(JSON.parse(raw)); } catch {} }
+          }
+          mList.sort((a, b) => (a.at || 0) - (b.at || 0));
+          adminMessages = mList;
+          try { localStorage.setItem('buz_kulesi_msgs_v1', JSON.stringify(adminMessages)); } catch {}
         }
-        mList.sort((a, b) => (a.at || 0) - (b.at || 0));
-        adminMessages = mList;
-        try { localStorage.setItem('buz_kulesi_msgs_v1', JSON.stringify(adminMessages)); } catch {}
       }
 
       const aRes = await fetch(`${FS_BASE}/buz_kulesi_meta/config?key=${FIREBASE_CONFIG.apiKey}`);
@@ -1131,16 +1302,22 @@
           syncHud();
         }
       }
+      enforceMaintenanceCheck();
     } catch {}
   }
 
   let users = loadUsers();
   let currentUser = null;
   let adminFilterOnlineOnly = false;
+  let lastActivityAt = Date.now();
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true });
+  });
 
   function isUserOnline(u) {
     if (currentUser && u.username === currentUser.username) return true;
-    return Boolean(u.online && u.lastSeen && (Date.now() - u.lastSeen < 60000));
+    return Boolean(u.online && u.lastSeen && (Date.now() - u.lastSeen < 130000));
   }
 
   function getSessionUsername() { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } }
@@ -1160,11 +1337,20 @@
     toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2300);
   }
 
-  // --- Auth ---
+  // --- Auth & Maintenance Buttons ---
   const authView = document.getElementById('authView');
   const appView = document.getElementById('appView');
   const loginForm = document.getElementById('loginForm');
   const registerForm = document.getElementById('registerForm');
+
+  document.getElementById('btnMaintRecheck').addEventListener('click', async () => {
+    await syncFromCloudIfEnabled(false);
+    if (!maintenanceState.active) showToast('Bakım tamamlandı! Giriş yapabilirsin.');
+    else showToast('Bakım devam ediyor...');
+  });
+  document.getElementById('btnMaintAdminLogin').addEventListener('click', () => {
+    document.getElementById('maintenanceScreen').classList.add('hidden');
+  });
 
   document.getElementById('tabLogin').addEventListener('click', () => {
     loginForm.classList.remove('hidden'); registerForm.classList.add('hidden');
@@ -1178,11 +1364,17 @@
   });
 
   function enterApp(user) {
+    if (maintenanceState.active && !isMainAdminUser(user) && !user.maintBypass && !user.canMaint) {
+      enforceMaintenanceCheck();
+      return;
+    }
     currentUser = user;
     currentUser.online = true;
     currentUser.lastSeen = Date.now();
+    lastActivityAt = Date.now();
     saveUsers(users, currentUser);
     setSessionUsername(user.username);
+    document.getElementById('maintenanceScreen').classList.add('hidden');
     authView.classList.add('hidden');
     appView.classList.remove('hidden');
     syncHud();
@@ -1198,7 +1390,7 @@
     if (loginBusy) return;
     loginBusy = true;
     try {
-      await syncFromCloudIfEnabled();
+      await syncFromCloudIfEnabled(false);
       const u = document.getElementById('loginUser').value.trim().toLowerCase();
       const p = document.getElementById('loginPass').value.trim();
       const err = document.getElementById('loginError');
@@ -1206,6 +1398,11 @@
       const found = users.find(x => x.username && x.username.toLowerCase() === u && x.pass === p);
       if (!found) { err.textContent = 'Kullanıcı adı veya şifre hatalı!'; err.classList.remove('hidden'); return; }
       if (found.banned) { err.textContent = 'Bu hesap yönetici tarafından engellenmiştir.'; err.classList.remove('hidden'); return; }
+      if (maintenanceState.active && !isMainAdminUser(found) && !found.maintBypass && !found.canMaint) {
+        err.classList.add('hidden');
+        enforceMaintenanceCheck();
+        return;
+      }
       err.classList.add('hidden');
       enterApp(found);
     } finally { loginBusy = false; }
@@ -1218,15 +1415,17 @@
     if (regBusy) return;
     regBusy = true;
     try {
-      await syncFromCloudIfEnabled();
+      await syncFromCloudIfEnabled(false);
+      if (maintenanceState.active) { enforceMaintenanceCheck(); return; }
       const u = document.getElementById('regUser').value.trim();
       const p = document.getElementById('regPass').value.trim();
       const err = document.getElementById('regError');
       if (u.length < 3 || p.length < 4) { err.textContent = 'Kullanıcı adı en az 3, şifre en az 4 karakter olmalı.'; err.classList.remove('hidden'); return; }
       if (users.some(x => x.username && x.username.toLowerCase() === u.toLowerCase())) { err.textContent = 'Bu kullanıcı adı zaten alınmış!'; err.classList.remove('hidden'); return; }
-      const nextNo = users.reduce((m, x) => (x.username.toLowerCase() !== 'admin' && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
+      const nextNo = users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
       const newUser = {
         username: u, pass: p, role: 'user', memberNo: nextNo, banned: false, isGold: false,
+        canMaint: false, maintBypass: false, selectedChar: 'pikachu',
         points: 1000, exp: 0, bestFloor: 0, online: true, lastSeen: Date.now(),
         upgrades: { superJump: false, megaJump: false }, launches: { super: 1, mega: 0 },
         autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
@@ -1255,10 +1454,17 @@
     authView.classList.remove('hidden');
   });
 
+  function getActiveChar() {
+    const cid = currentUser?.selectedChar || 'pikachu';
+    return CHARACTERS[cid] || CHARACTERS.pikachu;
+  }
+
   function syncHud() {
     if (!currentUser) return;
+    const ch = getActiveChar();
     const isGold = Boolean(currentUser.isGold);
-    const noText = currentUser.username.toLowerCase() === 'admin' ? '#ADMİN' : `#${currentUser.memberNo || 1}`;
+    const noText = isMainAdminUser(currentUser) ? '#ADMİN' : `#${currentUser.memberNo || 1}`;
+    document.getElementById('hudCharEmoji').textContent = ch.emoji;
     document.getElementById('hudMemberNo').textContent = noText;
     document.getElementById('hudUsername').textContent = currentUser.username;
     document.getElementById('hudGoldBadge').classList.toggle('hidden', !isGold);
@@ -1267,14 +1473,25 @@
     document.getElementById('hudLevel').textContent = getUserEffectiveLevel(currentUser);
     document.getElementById('hudRankTitle').textContent = getRankTitle(currentUser);
     document.getElementById('marketPoints').textContent = `${currentUser.points.toLocaleString('tr-TR')} 🪙`;
+    document.getElementById('ovCharName').textContent = `${ch.emoji} ${ch.name}`;
+    document.getElementById('ovIcon').textContent = ch.emoji;
 
-    const perms = getPermissions(currentUser.role);
+    // Yetenek butonları
+    const s1 = document.getElementById('btnSkill1');
+    const s2 = document.getElementById('btnSkill2');
+    s1.textContent = game.skill1Cd > 0 ? `${ch.skill1.name} (${Math.ceil(game.skill1Cd)}s)` : ch.skill1.name;
+    s1.disabled = !game.running || game.skill1Cd > 0;
+    s2.textContent = game.skill2Cd > 0 ? `${ch.skill2.name} (${Math.ceil(game.skill2Cd)}s)` : ch.skill2.name;
+    s2.disabled = !game.running || game.skill2Cd > 0;
+    document.getElementById('passiveSkillBadge').textContent = `Pasif: ${ch.passive.split('(')[0].trim()}`;
+
+    const perms = getPermissions(currentUser);
     const badge = document.getElementById('hudAdminBadge');
-    badge.textContent = ROLE_LABELS[currentUser.role] || '';
-    badge.classList.toggle('hidden', !perms.isStaff);
+    badge.textContent = isMainAdminUser(currentUser) ? '👑 Ana Admin' : (ROLE_LABELS[currentUser.role] || '');
+    badge.classList.toggle('hidden', !perms.isStaff && !perms.canMaint);
     const admBtn = document.getElementById('btnAdmin');
-    admBtn.textContent = ROLE_LABELS[currentUser.role] || 'Yönetim';
-    admBtn.classList.toggle('hidden', !perms.isStaff);
+    admBtn.textContent = isMainAdminUser(currentUser) ? '👑 Yönetim' : (perms.isStaff ? ROLE_LABELS[currentUser.role] : '🔧 Bakım');
+    admBtn.classList.toggle('hidden', !perms.isStaff && !perms.canMaint);
 
     const totalLaunches = isGold ? '∞' : ((currentUser.launches?.super || 0) + (currentUser.launches?.mega || 0));
     document.getElementById('launchCharges').textContent = totalLaunches;
@@ -1303,7 +1520,53 @@
     hmBtn.disabled = !mpState.inMatch || !game.running || (!isGold && hm <= 0);
   }
 
-  // --- Password, Contact, Updates ---
+  // --- Character Modal ---
+  function renderCharacterModal() {
+    const grid = document.getElementById('charGrid');
+    grid.innerHTML = '';
+    const curId = currentUser?.selectedChar || 'pikachu';
+    Object.values(CHARACTERS).forEach(ch => {
+      const card = document.createElement('div');
+      card.className = `list-card ${curId === ch.id ? 'selected' : ''}`;
+      card.style.borderColor = curId === ch.id ? ch.color : '#1e293b';
+      card.innerHTML = `
+        <div class="list-card-row">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:28px;">${ch.emoji}</span>
+            <div>
+              <div style="font-size:14px;font-weight:900;color:${ch.color};">${ch.name}</div>
+              <div style="font-size:10px;color:#94a3b8;">Uzmanlık: ${ch.specialty}</div>
+            </div>
+          </div>
+          <button data-pick-char="${ch.id}" type="button" class="btn act-btn ${curId === ch.id ? 'act-green' : 'act-sky'}">
+            ${curId === ch.id ? 'Seçili ✓' : 'Seç'}
+          </button>
+        </div>
+        <div style="font-size:11px;color:#e2e8f0;background:#0f172a;padding:7px 9px;border-radius:10px;line-height:1.45;">
+          <div><strong>1. ${ch.skill1.name}:</strong> ${ch.skill1.desc}</div>
+          <div><strong>2. ${ch.skill2.name}:</strong> ${ch.skill2.desc}</div>
+          <div style="color:#a5b4fc;"><strong>3. Pasif:</strong> ${ch.passive}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('charGrid').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-pick-char]');
+    if (!btn || !currentUser) return;
+    currentUser.selectedChar = btn.dataset.pickChar;
+    saveUsers(users, currentUser);
+    syncHud();
+    renderCharacterModal();
+    showToast(`${CHARACTERS[currentUser.selectedChar].name} seçildi!`);
+  });
+
+  document.getElementById('btnCharSelect').addEventListener('click', () => { renderCharacterModal(); document.getElementById('charModal').classList.remove('hidden'); });
+  document.getElementById('ovOpenCharBtn').addEventListener('click', () => { renderCharacterModal(); document.getElementById('charModal').classList.remove('hidden'); });
+  document.getElementById('closeCharBtn').addEventListener('click', () => document.getElementById('charModal').classList.add('hidden'));
+
+  // --- Updates, Password, Contact ---
   document.getElementById('btnUpdates').addEventListener('click', () => document.getElementById('updatesModal').classList.remove('hidden'));
   document.getElementById('closeUpdatesBtn').addEventListener('click', () => document.getElementById('updatesModal').classList.add('hidden'));
 
@@ -1335,7 +1598,7 @@
 
   document.getElementById('closeAnnounceBtn').addEventListener('click', () => document.getElementById('announceModal').classList.add('hidden'));
   document.getElementById('btnBroadcast').addEventListener('click', async () => {
-    if (!currentUser || !getPermissions(currentUser.role).canEvent) return;
+    if (!currentUser || !getPermissions(currentUser).canEvent) return;
     const txt = document.getElementById('broadcastInput').value.trim();
     if (!txt) { showToast('Bilgilendirme metni yazın.'); return; }
     const annId = 'ann_' + Date.now();
@@ -1358,7 +1621,7 @@
   });
 
   document.getElementById('btnClearInbox').addEventListener('click', async () => {
-    if (!currentUser || !getPermissions(currentUser.role).canInbox) return;
+    if (!currentUser || !getPermissions(currentUser).canInbox) return;
     const oldList = [...adminMessages];
     adminMessages = [];
     try { localStorage.setItem('buz_kulesi_msgs_v1', '[]'); } catch {}
@@ -1410,7 +1673,6 @@
       else if (item.id === 'superLaunch') countText = `Stok: ${currentUser.launches?.super || 0}`;
       else if (item.id === 'megaLaunch') countText = `Stok: ${currentUser.launches?.mega || 0}`;
       else if (item.id === 'autoJump10') countText = `Stok: ${currentUser.autoJumps || 0}`;
-      else if (ownedPerm) countText = 'Sahipsin ✓';
 
       const card = document.createElement('div');
       card.className = 'list-card';
@@ -1418,16 +1680,16 @@
       card.innerHTML = `
         <div class="list-card-row">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:40px;height:40px;border-radius:10px;background:#0f172a;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${item.emoji}</div>
+            <div style="width:38px;height:38px;border-radius:10px;background:#0f172a;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${item.emoji}</div>
             <div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="font-size:13px;font-weight:900;color:${item.id === 'goldMember' ? '#fcd34d' : '#fff'};">${item.name}</span>
-                <span style="font-size:10px;padding:2px 7px;border-radius:999px;font-weight:700;background:rgba(56,189,248,0.16);color:#7dd3fc;">${countText}</span>
+                <span style="font-size:12px;font-weight:900;color:${item.id === 'goldMember' ? '#fcd34d' : '#fff'};">${item.name}</span>
+                <span style="font-size:10px;padding:2px 6px;border-radius:999px;font-weight:700;background:rgba(56,189,248,0.16);color:#7dd3fc;">${countText}</span>
               </div>
               <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${item.desc}</div>
             </div>
           </div>
-          <button data-buy="${item.id}" type="button" ${disabled ? 'disabled' : ''} class="btn act-btn ${disabled ? '' : item.id === 'goldMember' ? 'act-gold' : 'act-amber'}" style="padding:8px 11px;flex-shrink:0;">
+          <button data-buy="${item.id}" type="button" ${disabled ? 'disabled' : ''} class="btn act-btn ${disabled ? '' : item.id === 'goldMember' ? 'act-gold' : 'act-amber'}" style="padding:8px 10px;flex-shrink:0;">
             ${disabled ? 'Aktif' : `${item.cost.toLocaleString('tr-TR')} 🪙`}
           </button>
         </div>
@@ -1481,7 +1743,7 @@
     sorted.forEach((u, idx) => {
       const row = document.createElement('div');
       row.className = 'list-card';
-      const noStr = u.username.toLowerCase() === 'admin' ? '#ADMİN' : `#${u.memberNo || 1}`;
+      const noStr = isMainAdminUser(u) ? '#ADMİN' : `#${u.memberNo || 1}`;
       row.innerHTML = `
         <div class="list-card-row">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1500,15 +1762,57 @@
   });
   document.getElementById('closeLeaderBtn').addEventListener('click', () => document.getElementById('leaderModal').classList.add('hidden'));
 
-  // --- Admin & Staff Panel ---
-  function isProtectedMainAdmin(u) {
-    return u && u.username && u.username.toLowerCase() === 'admin';
+  // --- Admin & Maintenance Panel ---
+  function renderMaintenanceBox() {
+    document.getElementById('maintStateLabel').textContent = maintenanceState.active ? 'AKTİF (KİLİTLİ)' : 'KAPALI';
+    document.getElementById('maintStateLabel').style.color = maintenanceState.active ? '#fda4af' : '#34d399';
+    document.getElementById('maintReasonInput').value = maintenanceState.reason || '';
+    document.getElementById('maintEndInput').value = maintenanceState.endTime || '';
+    const logsBox = document.getElementById('maintLogsList');
+    logsBox.innerHTML = (maintenanceState.logs || []).length === 0
+      ? 'Henüz kayıt yok.'
+      : maintenanceState.logs.map(l => `<div>• ${l}</div>`).join('');
   }
+
+  document.getElementById('btnToggleMaintBox').addEventListener('click', () => {
+    const box = document.getElementById('maintManageBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) renderMaintenanceBox();
+  });
+
+  document.getElementById('btnMaintOn').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canMaint) return;
+    maintenanceState.active = true;
+    maintenanceState.reason = document.getElementById('maintReasonInput').value.trim() || 'Planlı sistem bakımı yapılmaktadır.';
+    maintenanceState.endTime = document.getElementById('maintEndInput').value.trim() || 'Kısa süre içinde';
+    await saveMaintenanceState(`${currentUser.username} bakım modunu AÇTI (${maintenanceState.reason})`);
+    renderMaintenanceBox();
+    showToast('🔧 Bakım modu aktif! Normal oyuncular durduruldu.');
+  });
+
+  document.getElementById('btnEmergencyMaint').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canMaint) return;
+    maintenanceState.active = true;
+    maintenanceState.reason = 'ACİL BAKIM: Sistem güvenliği ve güncelleme çalışması.';
+    maintenanceState.endTime = 'En kısa sürede';
+    await saveMaintenanceState(`${currentUser.username} ACİL BAKIM başlattı!`);
+    renderMaintenanceBox();
+    showToast('⚡ ACİL BAKIM aktif edildi!');
+  });
+
+  document.getElementById('btnMaintOff').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canMaint) return;
+    maintenanceState.active = false;
+    await saveMaintenanceState(`${currentUser.username} bakım modunu KAPATTI.`);
+    renderMaintenanceBox();
+    showToast('🔓 Bakım modu kapatıldı, oyun herkese açıldı!');
+  });
 
   function renderAdminUsers() {
     if (!currentUser) return;
-    const perms = getPermissions(currentUser.role);
-    document.getElementById('adminPanelTitle').textContent = `${ROLE_LABELS[currentUser.role]} Yönetim Paneli`;
+    const perms = getPermissions(currentUser);
+    document.getElementById('adminPanelTitle').textContent = `${isMainAdminUser(currentUser) ? '👑 Ana Admin' : ROLE_LABELS[currentUser.role]} Paneli`;
+    document.getElementById('btnToggleMaintBox').classList.toggle('hidden', !perms.canMaint);
     document.getElementById('adminCreateBox').classList.toggle('hidden', !perms.canRole);
     document.getElementById('optRoleAdmin').classList.toggle('hidden', !perms.canAdminRole);
     document.getElementById('adminEventBox').classList.toggle('hidden', !perms.canEvent);
@@ -1522,22 +1826,27 @@
     const inboxList = document.getElementById('adminInboxList');
     inboxList.innerHTML = adminMessages.length === 0
       ? '<div style="font-size:11px;color:#64748b;">Henüz mesaj yok.</div>'
-      : adminMessages.slice().reverse().map(m => `<div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:7px;font-size:11px;"><strong style="color:#fcd34d;">${m.from}</strong>: <strong style="color:#e2e8f0;">${m.subject}</strong><div style="color:#94a3b8;margin-top:2px;">${m.body}</div></div>`).join('');
+      : adminMessages.slice().reverse().map(m => `<div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:6px;font-size:11px;"><strong style="color:#fcd34d;">${m.from}</strong>: <strong style="color:#e2e8f0;">${m.subject}</strong><div style="color:#94a3b8;margin-top:2px;">${m.body}</div></div>`).join('');
 
     const list = document.getElementById('adminUserList');
     list.innerHTML = '';
     if (!perms.canPoints && !perms.canLevel && !perms.canBanDelete && !perms.canRole) {
-      list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px;">Yetkin kapsamında aşağıdan etkinlik yayınlayabilir veya bildirimleri inceleyebilirsin.</div>';
+      list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Yetkin kapsamında etkinlik yayınlayabilir veya bildirimleri inceleyebilirsin.</div>';
       return;
     }
 
     const shown = adminFilterOnlineOnly ? users.filter(u => isUserOnline(u)) : users;
     shown.forEach(u => {
-      const isMainAdm = isProtectedMainAdmin(u);
+      const targetIsMain = isMainAdminUser(u);
+      const targetIsStaff = targetIsMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(u.role);
       const isSelf = currentUser && u.username === currentUser.username;
-      const lockedTarget = isMainAdm && !isProtectedMainAdmin(currentUser);
+
+      // KURAL: Yetki verilen oyuncular aralarında birbirlerine müdahale edemez;
+      // Sadece Ana Admin bütün yetkili üyelere (ve kendisine) müdahale edebilir.
+      const canActOnTarget = perms.isMain ? true : (!targetIsMain && !targetIsStaff);
+
       const on = isUserOnline(u);
-      const noStr = isMainAdm ? '#ADMİN' : `#${u.memberNo || 1}`;
+      const noStr = targetIsMain ? '#ADMİN' : `#${u.memberNo || 1}`;
 
       const card = document.createElement('div');
       card.className = 'list-card';
@@ -1550,7 +1859,9 @@
               <span style="font-size:13px;font-weight:900;color:#fff;">${u.username}</span>
               <span class="online-dot ${on ? 'is-online' : 'is-offline'}">${on ? '🟢 Online' : '⚫ Çevrimdışı'}</span>
               ${u.isGold ? '<span class="badge-gold">GOLD</span>' : ''}
-              <span class="badge-role">${ROLE_LABELS[u.role] || 'Oyuncu'}</span>
+              <span class="badge-role">${targetIsMain ? '👑 Ana Admin' : (ROLE_LABELS[u.role] || 'Oyuncu')}</span>
+              ${u.canMaint && !targetIsMain ? '<span class="badge-role" style="color:#67e8f9;">🔧 Bakım Yetkili</span>' : ''}
+              ${u.maintBypass && !targetIsMain ? '<span class="badge-role" style="color:#34d399;">🔑 Bakım İzinli</span>' : ''}
               ${u.banned ? '<span class="badge-role" style="color:#fda4af;border-color:#e11d48;background:rgba(225,29,72,0.2);">BANLI</span>' : ''}
             </div>
             <div style="font-size:11px;color:#94a3b8;margin-top:3px;">
@@ -1561,24 +1872,29 @@
           </div>
         </div>
         <div class="small-actions">
+          ${perms.canRename ? `<button data-adm="rename" data-u="${u.username}" type="button" class="btn act-btn act-sky">✏️ İsim Değiştir</button>` : ''}
           ${perms.canPoints ? `
-            <button data-adm="setPts" data-u="${u.username}" type="button" ${lockedTarget ? 'disabled' : ''} class="btn act-btn act-green">💰 Puan Ver/Ayarla</button>
-            <button data-adm="resetPts" data-u="${u.username}" type="button" ${lockedTarget ? 'disabled' : ''} class="btn act-btn">0 Puan Yap</button>
+            <button data-adm="setPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-green">💰 Puan</button>
+            <button data-adm="resetPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn">0 Puan</button>
           ` : ''}
           ${perms.canLevel ? `
-            <button data-adm="setLv" data-u="${u.username}" type="button" ${lockedTarget ? 'disabled' : ''} class="btn act-btn act-sky">🎖️ Seviye Ayarla</button>
-            <button data-adm="resetLv" data-u="${u.username}" type="button" ${lockedTarget ? 'disabled' : ''} class="btn act-btn">Lv.1 Sıfırla</button>
+            <button data-adm="setLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🎖️ Seviye</button>
+            <button data-adm="resetLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn">Lv.1</button>
           ` : ''}
           ${perms.canGold ? `
-            <button data-adm="toggleGold" data-u="${u.username}" type="button" class="btn act-btn act-gold">${u.isGold ? 'GOLD Al' : '👑 GOLD Ver'}</button>
+            <button data-adm="toggleGold" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-gold">${u.isGold ? 'GOLD Al' : '👑 GOLD'}</button>
           ` : ''}
-          ${perms.canRole ? `
-            <button data-adm="cycleRole" data-u="${u.username}" type="button" ${isMainAdm || isSelf ? 'disabled' : ''} class="btn act-btn act-indigo">Yetki Değiştir</button>
+          ${perms.isMain && !targetIsMain ? `
+            <button data-adm="toggleMaintAuth" data-u="${u.username}" type="button" class="btn act-btn act-amber">${u.canMaint ? 'Bakım Yetki Al' : '🔧 Bakım Yetki'}</button>
+            <button data-adm="toggleMaintBypass" data-u="${u.username}" type="button" class="btn act-btn act-green">${u.maintBypass ? 'Giriş İzni Al' : '🔑 Bakım Giriş İzni'}</button>
           ` : ''}
-          ${perms.canBanDelete ? `
-            <button data-adm="resetPass" data-u="${u.username}" type="button" ${isMainAdm ? 'disabled' : ''} class="btn act-btn act-sky">🔑 Şifre:1234</button>
-            <button data-adm="toggleBan" data-u="${u.username}" type="button" ${isMainAdm || isSelf ? 'disabled' : ''} class="btn act-btn ${u.banned ? 'act-sky' : 'act-amber'}">${u.banned ? 'Ban Aç' : 'Banla'}</button>
-            <button data-adm="delete" data-u="${u.username}" type="button" ${isMainAdm || isSelf ? 'disabled' : ''} class="btn act-btn act-red">Sil</button>
+          ${perms.canRole && !targetIsMain ? `
+            <button data-adm="cycleRole" data-u="${u.username}" type="button" ${!canActOnTarget || isSelf ? 'disabled' : ''} class="btn act-btn act-indigo">Yetki Değiştir</button>
+          ` : ''}
+          ${perms.canBanDelete && !targetIsMain ? `
+            <button data-adm="resetPass" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🔑 1234</button>
+            <button data-adm="toggleBan" data-u="${u.username}" type="button" ${!canActOnTarget || isSelf ? 'disabled' : ''} class="btn act-btn ${u.banned ? 'act-sky' : 'act-amber'}">${u.banned ? 'Ban Aç' : 'Banla'}</button>
+            <button data-adm="delete" data-u="${u.username}" type="button" ${!canActOnTarget || isSelf ? 'disabled' : ''} class="btn act-btn act-red">Sil</button>
           ` : ''}
         </div>
       `;
@@ -1590,18 +1906,19 @@
 
   document.getElementById('btnAdmCreateUser').addEventListener('click', async () => {
     if (!currentUser) return;
-    const perms = getPermissions(currentUser.role);
+    const perms = getPermissions(currentUser);
     if (!perms.canRole) return;
     const u = document.getElementById('admNewUser').value.trim();
     const pw = document.getElementById('admNewPass').value.trim();
     let role = document.getElementById('admNewRole').value;
     if (role === 'admin' && !perms.canAdminRole) role = 'coleader';
     if (u.length < 3 || pw.length < 4) { showToast('Ad en az 3, şifre en az 4 karakter olmalı.'); return; }
-    await syncFromCloudIfEnabled();
+    await syncFromCloudIfEnabled(false);
     if (users.some(x => x.username && x.username.toLowerCase() === u.toLowerCase())) { showToast('Bu kullanıcı adı zaten var!'); return; }
-    const nextNo = users.reduce((m, x) => (x.username.toLowerCase() !== 'admin' && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
+    const nextNo = users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
     const nu = {
       username: u, pass: pw, role, memberNo: nextNo, banned: false, isGold: false,
+      canMaint: false, maintBypass: false, selectedChar: 'pikachu',
       points: 5000, exp: 0, bestFloor: 0, online: false, lastSeen: 0,
       upgrades: { superJump: false, megaJump: false }, launches: { super: 1, mega: 0 },
       autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
@@ -1614,23 +1931,42 @@
     showToast(`${u} (${ROLE_LABELS[role]}) oluşturuldu!`);
   });
 
-  document.getElementById('adminUserList').addEventListener('click', e => {
+  document.getElementById('adminUserList').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-adm]');
     if (!btn || btn.disabled || !currentUser) return;
-    const perms = getPermissions(currentUser.role);
+    const perms = getPermissions(currentUser);
     const act = btn.dataset.adm, targetName = btn.dataset.u;
     const idx = users.findIndex(x => x.username === targetName);
     if (idx === -1) return;
     const target = users[idx];
+    const targetIsMain = isMainAdminUser(target);
+    const targetIsStaff = targetIsMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(target.role);
 
-    // Ana Admin koruması: Hiçbir yardımcı lider veya 2. admin ana admin hesabına müdahale edemez
-    if (isProtectedMainAdmin(target) && !isProtectedMainAdmin(currentUser)) {
-      showToast('Ana Admin hesabına müdahale edilemez!');
+    if (!perms.isMain && (targetIsMain || targetIsStaff)) {
+      showToast('Yetkili üyelere sadece Ana Admin müdahale edebilir!');
       return;
     }
 
-    if (act === 'setPts' && perms.canPoints) {
-      const val = prompt(`${targetName} için eklenecek (+) veya ayarlanacak puan tutarını girin (Örn: 50000):`, '10000');
+    if (act === 'rename' && perms.canRename) {
+      const newName = prompt(`${targetName} için yeni kullanıcı adını girin (en az 3 karakter):`, target.username);
+      if (!newName) return;
+      const trimmed = newName.trim();
+      if (trimmed.length < 3) { showToast('Kullanıcı adı en az 3 karakter olmalı.'); return; }
+      if (users.some(x => x !== target && x.username.toLowerCase() === trimmed.toLowerCase())) {
+        showToast('Bu kullanıcı adı zaten kullanımda!');
+        return;
+      }
+      const oldName = target.username;
+      target.username = trimmed;
+      if (targetIsMain) target.isMainAdmin = true;
+      await deleteUserFromCloud(oldName);
+      await saveUsers(users, target);
+      if (currentUser === target) setSessionUsername(trimmed);
+      syncHud(); renderAdminUsers();
+      showToast(`Kullanıcı adı "${trimmed}" olarak güncellendi!`);
+      return;
+    } else if (act === 'setPts' && perms.canPoints) {
+      const val = prompt(`${targetName} için eklenecek puanı girin (eksi yazarsanız düşer):`, '10000');
       if (val === null) return;
       const num = parseInt(val.trim(), 10);
       if (!isNaN(num)) target.points = Math.max(0, target.points + num);
@@ -1639,58 +1975,64 @@
     } else if (act === 'setLv' && perms.canLevel) {
       const val = prompt(`${targetName} için hedef seviyeyi girin (1 - 250):`, String(getUserEffectiveLevel(target)));
       if (val === null) return;
-      const lv = Math.max(1, Math.min(250, parseInt(val.trim(), 10) || 1));
-      target.manualLevel = lv;
+      target.manualLevel = Math.max(1, Math.min(250, parseInt(val.trim(), 10) || 1));
     } else if (act === 'resetLv' && perms.canLevel) {
       target.manualLevel = 1;
       target.exp = 0;
     } else if (act === 'toggleGold' && perms.canGold) {
       target.isGold = !target.isGold;
-    } else if (act === 'cycleRole' && perms.canRole && !isProtectedMainAdmin(target)) {
+    } else if (act === 'toggleMaintAuth' && perms.isMain && !targetIsMain) {
+      target.canMaint = !target.canMaint;
+      await saveMaintenanceState(`${currentUser.username}, ${targetName} bakım yetkisini ${target.canMaint ? 'VERDİ' : 'KALDIRDI'}.`);
+    } else if (act === 'toggleMaintBypass' && perms.isMain && !targetIsMain) {
+      target.maintBypass = !target.maintBypass;
+      await saveMaintenanceState(`${currentUser.username}, ${targetName} bakım giriş iznini ${target.maintBypass ? 'AÇTI' : 'KAPATTI'}.`);
+    } else if (act === 'cycleRole' && perms.canRole && !targetIsMain) {
       const order = perms.canAdminRole ? ['user', 'novice', 'soldier', 'commander', 'coleader', 'admin'] : ['user', 'novice', 'soldier', 'commander', 'coleader'];
-      const nextIdx = (order.indexOf(target.role) + 1) % order.length;
-      target.role = order[nextIdx];
-    } else if (act === 'resetPass' && perms.canBanDelete && !isProtectedMainAdmin(target)) {
+      target.role = order[(order.indexOf(target.role) + 1) % order.length];
+    } else if (act === 'resetPass' && perms.canBanDelete && !targetIsMain) {
       target.pass = '1234';
       showToast(`${targetName} şifresi 1234 yapıldı.`);
-    } else if (act === 'toggleBan' && perms.canBanDelete && !isProtectedMainAdmin(target) && target.username !== currentUser.username) {
+    } else if (act === 'toggleBan' && perms.canBanDelete && !targetIsMain && target.username !== currentUser.username) {
       target.banned = !target.banned;
-    } else if (act === 'delete' && perms.canBanDelete && !isProtectedMainAdmin(target) && target.username !== currentUser.username) {
+    } else if (act === 'delete' && perms.canBanDelete && !targetIsMain && target.username !== currentUser.username) {
       users.splice(idx, 1);
-      deleteUserFromCloud(targetName);
-      saveUsers(users);
+      await deleteUserFromCloud(targetName);
+      await saveUsers(users);
       syncHud(); renderAdminUsers();
       showToast('Hesap silindi.');
       return;
     }
 
-    saveUsers(users, target);
+    await saveUsers(users, target);
     syncHud();
     renderAdminUsers();
     if (act !== 'resetPass') showToast('Kullanıcı güncellendi.');
   });
 
   document.getElementById('btnAdmin').addEventListener('click', async () => {
-    if (!currentUser || !getPermissions(currentUser.role).isStaff) return;
+    if (!currentUser) return;
+    const perms = getPermissions(currentUser);
+    if (!perms.isStaff && !perms.canMaint) return;
     adminFilterOnlineOnly = false;
-    await syncFromCloudIfEnabled();
+    await syncFromCloudIfEnabled(perms.canInbox);
     renderAdminUsers();
     document.getElementById('adminModal').classList.remove('hidden');
   });
-  document.getElementById('btnRefreshAdmin').addEventListener('click', async () => { await syncFromCloudIfEnabled(); renderAdminUsers(); showToast('Liste güncellendi.'); });
+  document.getElementById('btnRefreshAdmin').addEventListener('click', async () => {
+    const perms = getPermissions(currentUser);
+    await syncFromCloudIfEnabled(perms.canInbox);
+    renderAdminUsers();
+    showToast('Liste güncellendi.');
+  });
   document.getElementById('closeAdminBtn').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
 
   // =========================================================
-  // MULTIPLAYER ROOM & REAL-TIME SYNC SYSTEM (Max 8, 2 Teams)
+  // MULTIPLAYER ROOM SYSTEM
   // =========================================================
   const MP_COLORS = ['#38bdf8', '#f43f5e', '#10b981', '#facc15', '#c084fc', '#fb923c', '#2dd4bf', '#f472b6'];
   const mpModal = document.getElementById('mpModal');
-  const mpState = {
-    roomId: null,
-    roomData: null,
-    inMatch: false,
-    lastHammerTs: 0
-  };
+  const mpState = { roomId: null, roomData: null, inMatch: false, lastEventTs: 0 };
 
   async function saveRoomToCloud(room) {
     if (!room || !room.id) return;
@@ -1709,7 +2051,7 @@
     const list = [];
     if (CLOUD_ENABLED) {
       try {
-        const res = await fetch(`${FS_BASE}/buz_kulesi_rooms?pageSize=30&key=${FIREBASE_CONFIG.apiKey}`);
+        const res = await fetch(`${FS_BASE}/buz_kulesi_rooms?pageSize=25&key=${FIREBASE_CONFIG.apiKey}`);
         if (res.ok) {
           const data = await res.json();
           for (const d of (data.documents || [])) {
@@ -1740,10 +2082,7 @@
         }
       } catch {}
     }
-    try {
-      const local = localStorage.getItem('buz_kulesi_mp_room_' + id);
-      if (local) return JSON.parse(local);
-    } catch {}
+    try { const local = localStorage.getItem('buz_kulesi_mp_room_' + id); if (local) return JSON.parse(local); } catch {}
     return null;
   }
 
@@ -1751,7 +2090,7 @@
     const box = document.getElementById('mpRoomList');
     box.innerHTML = '';
     if (!rooms || rooms.length === 0) {
-      box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:12px;">Şu an açık oda yok. Yukarıdan yeni bir oda kurabilirsin!</div>';
+      box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:12px;">Şu an açık oda yok. Yeni bir oda kurabilirsin!</div>';
       return;
     }
     rooms.forEach(r => {
@@ -1802,18 +2141,18 @@
 
     const teamA = document.getElementById('teamAList');
     const teamB = document.getElementById('teamBList');
-    teamA.innerHTML = '';
-    teamB.innerHTML = '';
+    teamA.innerHTML = ''; teamB.innerHTML = '';
 
     r.players.forEach(p => {
-      const isAdm = p.role === 'admin' || p.username.toLowerCase() === 'admin';
+      const isAdm = p.isMainAdmin || p.role === 'admin' || p.username.toLowerCase() === 'admin';
+      const chEmoji = CHARACTERS[p.charId]?.emoji || '⚡';
       const slot = document.createElement('div');
       slot.className = `mp-slot ${isAdm ? 'admin-blink' : ''}`;
       slot.innerHTML = `
         <div style="display:flex;align-items:center;gap:5px;min-width:0;">
           <span class="color-dot" style="background:${p.color};"></span>
           <span style="font-weight:800;color:${isAdm ? '#fde047' : '#fff'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            ${isAdm ? '💡👑 ' : ''}${p.username}
+            ${isAdm ? '💡👑 ' : ''}${chEmoji} ${p.username}
           </span>
         </div>
         <span style="font-size:10px;font-weight:900;color:${p.username === r.host ? '#38bdf8' : p.ready ? '#34d399' : '#fca5a5'};">
@@ -1836,11 +2175,9 @@
     if (isHost) {
       readyBtn.classList.add('hidden');
       startBtn.classList.remove('hidden');
-      // Odaya gelen oyuncular hazır butonuna basmadığı sürece oda sahibi başlatamaz!
-      // 1-1, 2-2, 3-3, 4-4 veya 1-3 gibi herhangi bir dağılımda başlatılabilir.
       startBtn.disabled = !hasAtLeast2 || !allOthersReady;
       note.textContent = !hasAtLeast2
-        ? 'Başlatmak için odaya en az 1 oyuncu daha gelmeli (1-1 veya 1-3 gibi dağılımlar serbest).'
+        ? 'Başlatmak için odaya en az 1 oyuncu daha gelmeli (1-1 veya 1-3 dağılımlar serbest).'
         : !allOthersReady
         ? 'Odaya gelen tüm oyuncular "Hazırım" butonuna basmadan başlatamazsın!'
         : 'Tüm oyuncular hazır! Yarışmayı başlatabilirsin.';
@@ -1870,12 +2207,13 @@
       r.players.push({
         username: currentUser.username,
         role: currentUser.role,
+        isMainAdmin: isMainAdminUser(currentUser),
+        charId: currentUser.selectedChar || 'pikachu',
         team: countA <= countB ? 'A' : 'B',
         color: freeColor,
         ready: false,
         floor: 0,
         x: 180,
-        y: -15,
         alive: true
       });
     }
@@ -1891,62 +2229,41 @@
     const r = await fetchRoomById(mpState.roomId);
     if (r) {
       r.players = r.players.filter(p => p.username !== currentUser.username);
-      if (r.players.length > 0 && r.host === currentUser.username) {
-        r.host = r.players[0].username;
-      }
+      if (r.players.length > 0 && r.host === currentUser.username) r.host = r.players[0].username;
       r.updatedAt = Date.now();
       await saveRoomToCloud(r);
     }
-    mpState.roomId = null;
-    mpState.roomData = null;
-    mpState.inMatch = false;
+    mpState.roomId = null; mpState.roomData = null; mpState.inMatch = false;
     document.getElementById('mpLiveHud').classList.add('hidden');
     syncHud();
   }
 
   document.getElementById('btnMultiplayer').addEventListener('click', async () => {
     mpModal.classList.remove('hidden');
-    if (mpState.roomId && mpState.roomData) {
-      renderMpActiveRoom();
-    } else {
+    if (mpState.roomId && mpState.roomData) renderMpActiveRoom();
+    else {
       document.getElementById('mpRoomView').classList.add('hidden');
       document.getElementById('mpLobbyView').classList.remove('hidden');
-      const rooms = await fetchAllRooms();
-      renderMpLobby(rooms);
+      renderMpLobby(await fetchAllRooms());
     }
   });
   document.getElementById('closeMpBtn').addEventListener('click', () => mpModal.classList.add('hidden'));
-  document.getElementById('btnRefreshRooms').addEventListener('click', async () => {
-    const rooms = await fetchAllRooms();
-    renderMpLobby(rooms);
-    showToast('Odalar yenilendi.');
-  });
+  document.getElementById('btnRefreshRooms').addEventListener('click', async () => { renderMpLobby(await fetchAllRooms()); showToast('Odalar yenilendi.'); });
 
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     if (!currentUser) return;
     const code = String(Math.floor(1000 + Math.random() * 9000));
     const pw = document.getElementById('mpCreatePass').value.trim();
     const room = {
-      id: code,
-      host: currentUser.username,
-      password: pw,
-      status: 'waiting',
-      updatedAt: Date.now(),
-      hammerEvent: null,
+      id: code, host: currentUser.username, password: pw, status: 'waiting',
+      updatedAt: Date.now(), actionEvent: null,
       players: [{
-        username: currentUser.username,
-        role: currentUser.role,
-        team: 'A',
-        color: MP_COLORS[0],
-        ready: true,
-        floor: 0,
-        x: 180,
-        y: -15,
-        alive: true
+        username: currentUser.username, role: currentUser.role, isMainAdmin: isMainAdminUser(currentUser),
+        charId: currentUser.selectedChar || 'pikachu', team: 'A', color: MP_COLORS[0],
+        ready: true, floor: 0, x: 180, alive: true
       }]
     };
-    mpState.roomId = code;
-    mpState.roomData = room;
+    mpState.roomId = code; mpState.roomData = room;
     await saveRoomToCloud(room);
     renderMpActiveRoom();
     showToast(`Oda #${code} kuruldu!`);
@@ -1963,52 +2280,31 @@
     const btn = e.target.closest('button[data-join-room]');
     if (!btn || btn.disabled) return;
     const id = btn.dataset.joinRoom;
-    const hasPass = btn.dataset.hasPass === '1';
-    const pw = hasPass ? (prompt(`Oda #${id} şifresini girin:`) || '') : '';
+    const pw = btn.dataset.hasPass === '1' ? (prompt(`Oda #${id} şifresini girin:`) || '') : '';
     joinMpRoom(id, pw);
   });
 
   document.getElementById('btnJoinTeamA').addEventListener('click', async () => {
-    const r = mpState.roomData;
-    const me = r?.players.find(p => p.username === currentUser.username);
-    if (!me) return;
-    me.team = 'A';
-    r.updatedAt = Date.now();
-    await saveRoomToCloud(r);
-    renderMpActiveRoom();
+    const r = mpState.roomData; const me = r?.players.find(p => p.username === currentUser.username);
+    if (!me) return; me.team = 'A'; r.updatedAt = Date.now(); await saveRoomToCloud(r); renderMpActiveRoom();
   });
-
   document.getElementById('btnJoinTeamB').addEventListener('click', async () => {
-    const r = mpState.roomData;
-    const me = r?.players.find(p => p.username === currentUser.username);
-    if (!me) return;
-    me.team = 'B';
-    r.updatedAt = Date.now();
-    await saveRoomToCloud(r);
-    renderMpActiveRoom();
+    const r = mpState.roomData; const me = r?.players.find(p => p.username === currentUser.username);
+    if (!me) return; me.team = 'B'; r.updatedAt = Date.now(); await saveRoomToCloud(r); renderMpActiveRoom();
   });
-
   document.getElementById('btnMpReady').addEventListener('click', async () => {
-    const r = mpState.roomData;
-    const me = r?.players.find(p => p.username === currentUser.username);
-    if (!me) return;
-    me.ready = !me.ready;
-    r.updatedAt = Date.now();
-    await saveRoomToCloud(r);
-    renderMpActiveRoom();
+    const r = mpState.roomData; const me = r?.players.find(p => p.username === currentUser.username);
+    if (!me) return; me.ready = !me.ready; r.updatedAt = Date.now(); await saveRoomToCloud(r); renderMpActiveRoom();
   });
-
   document.getElementById('btnLeaveRoom').addEventListener('click', async () => {
     await leaveMpRoomSilent();
     document.getElementById('mpRoomView').classList.add('hidden');
     document.getElementById('mpLobbyView').classList.remove('hidden');
-    const rooms = await fetchAllRooms();
-    renderMpLobby(rooms);
+    renderMpLobby(await fetchAllRooms());
   });
 
   function beginMultiplayerMatch(room) {
-    mpState.roomData = room;
-    mpState.inMatch = true;
+    mpState.roomData = room; mpState.inMatch = true;
     mpModal.classList.add('hidden');
     startRun();
     showToast(`⚔️ Oda #${room.id} Yarışması Başladı!`);
@@ -2023,59 +2319,56 @@
       return;
     }
     r.status = 'playing';
-    r.players.forEach(p => { p.floor = 0; p.alive = true; p.y = -15; });
+    r.players.forEach(p => { p.floor = 0; p.alive = true; });
     r.updatedAt = Date.now();
     await saveRoomToCloud(r);
     beginMultiplayerMatch(r);
   });
 
-  // --- Hammer Usage in Multiplayer ---
-  async function triggerHammer() {
-    if (!mpState.inMatch || !game.running || !currentUser || !mpState.roomData) return;
-    const isGold = Boolean(currentUser.isGold);
-    if (!isGold && (currentUser.hammers || 0) <= 0) {
-      showToast('Çekiç hakkın yok! Marketten al.');
-      return;
-    }
-    if (!isGold) {
-      currentUser.hammers--;
-      saveUsers(users, currentUser);
-    }
-    sfx.play('hammer');
+  async function sendMpAction(type) {
+    if (!mpState.inMatch || !mpState.roomData || !currentUser) return;
     const r = mpState.roomData;
-    const me = r.players.find(p => p.username === currentUser.username);
-    r.hammerEvent = {
-      by: currentUser.username,
-      team: me?.team || 'A',
-      ts: Date.now()
-    };
+    r.actionEvent = { type, by: currentUser.username, ts: Date.now() };
     r.updatedAt = Date.now();
     await saveRoomToCloud(r);
-    syncHud();
-    showToast('🔨 ÇEKİÇ VURULDU! Rakiplerin platformları kırıldı!');
   }
 
-  function applyIncomingHammer(ev) {
-    if (!ev || ev.ts <= mpState.lastHammerTs) return;
-    mpState.lastHammerTs = ev.ts;
+  function handleIncomingMpAction(ev) {
+    if (!ev || ev.ts <= mpState.lastEventTs) return;
+    mpState.lastEventTs = ev.ts;
     if (!currentUser || ev.by === currentUser.username) return;
-    // Rakip takım çekiç kullandıysa oyuncunun önündeki taşlardan birkaçını kır!
-    let broken = 0;
-    for (const pl of game.platforms) {
-      if (pl.floor > game.floor && pl.floor <= game.floor + 5 && !pl.broken && pl.floor % 10 !== 0) {
-        pl.broken = true;
-        broken++;
-        for (let i = 0; i < 8; i++) {
-          game.particles.push({ x: pl.x + pl.w / 2, y: pl.y, vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 140, life: 0.45, color: '#ef4444' });
-        }
-        if (broken >= 2) break;
-      }
+    if (game.shieldTime > 0) {
+      showToast(`🛡️ Elektrik Kalkanı ${ev.by} saldırısını engelledi!`);
+      return;
     }
-    sfx.play('hammer');
-    showToast(`⚠️ ${ev.by} çekiç kullandı! Önündeki taşlar kırıldı!`);
+    if (ev.type === 'lightning') {
+      game.stunTime = 5;
+      showToast(`⚡ ${ev.by} Yıldırım attı! 5 saniye sersemledin!`);
+    } else if (ev.type === 'hammer') {
+      let broken = 0;
+      for (const pl of game.platforms) {
+        if (pl.floor > game.floor && pl.floor <= game.floor + 5 && !pl.broken && pl.floor % 10 !== 0) {
+          pl.broken = true; broken++;
+          if (broken >= 2) break;
+        }
+      }
+      sfx.play('hammer');
+      showToast(`⚠️ ${ev.by} çekiç kullandı! Önündeki taşlar kırıldı!`);
+    }
   }
 
-  // --- Game Engine (1000 Kat, Fırlatma Taş Görünürlüğü Düzeltilmiş, Canlandırma & Taş Büyütme) ---
+  async function triggerHammer() {
+    if (!mpState.inMatch || !game.running || !currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    if (!isGold && (currentUser.hammers || 0) <= 0) { showToast('Çekiç hakkın yok!'); return; }
+    if (!isGold) { currentUser.hammers--; saveUsers(users, currentUser); }
+    sfx.play('hammer');
+    await sendMpAction('hammer');
+    syncHud();
+    showToast('🔨 ÇEKİÇ VURULDU! Rakiplerin taşları kırıldı!');
+  }
+
+  // --- Game Engine & Character Abilities ---
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const stageWrap = document.getElementById('stageWrap');
@@ -2086,13 +2379,89 @@
     running: false, autoJumpOn: false, w: 360, h: 480, wallW: 18,
     camY: 0, autoScrollSpeed: 0, floor: 0, earnedPoints: 0,
     combo: 0, comboTimer: 0,
-    lollipopTime: 0, lollipopTrail: 0,
-    bigStoneTime: 0,
+    lollipopTime: 0, lollipopTrail: 0, bigStoneTime: 0,
+    // Character states & cooldowns
+    skill1Cd: 0, skill2Cd: 0,
+    shieldTime: 0, speedBoostTime: 0, ironSkinTime: 0, stunTime: 0,
+    airJumpsLeft: 1,
     platforms: [], coins: [], particles: [], snow: [],
     highestPlatformFloor: 0,
     player: { x: 180, y: 0, vx: 0, vy: 0, r: 15, onGround: false, facing: 1 },
     keys: { left: false, right: false, jump: false }
   };
+
+  function destroyNearbyObstacles(count) {
+    let cleared = 0;
+    for (const pl of game.platforms) {
+      if (pl.floor > game.floor && pl.floor <= game.floor + 8 && pl.vx !== 0) {
+        pl.vx = 0; // Hareketli engeli sabit güvenli taşa dönüştür
+        pl.spec = { ...pl.spec, color: '#fbbf24' };
+        cleared++;
+        for (let i = 0; i < 8; i++) {
+          game.particles.push({ x: pl.x + pl.w / 2, y: pl.y, vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 140, life: 0.45, color: '#f97316' });
+        }
+        if (cleared >= count) break;
+      }
+    }
+    return cleared;
+  }
+
+  function activateSkill1() {
+    if (!game.running || game.skill1Cd > 0) return;
+    const ch = getActiveChar();
+    game.skill1Cd = ch.skill1.cd;
+    sfx.play('skill');
+    if (ch.id === 'pikachu') {
+      // Yıldırım: Rakipleri 5 sn sersemletir & yukarı ivme verir
+      sendMpAction('lightning');
+      game.player.vy = Math.min(game.player.vy, -640);
+      showToast('⚡ YILDIRIM! Rakipler 5 saniye sersemletildi!');
+    } else if (ch.id === 'gorilla') {
+      // Dev Yumruk: Önündeki engelleri parçalar
+      const c = destroyNearbyObstacles(3);
+      game.player.vy = Math.min(game.player.vy, -620);
+      showToast(`👊 DEV YUMRUK! ${c} engel parçalandı!`);
+    } else if (ch.id === 'rabbit') {
+      // Süper Hız: 4 saniye çok hızlı hareket
+      game.speedBoostTime = 4;
+      showToast('💨 SÜPER HIZ aktif (4 saniye)!');
+    } else if (ch.id === 'dragon') {
+      // Alev Topu: Önündeki engellere ateş topu fırlatır
+      const c = destroyNearbyObstacles(4);
+      game.player.vy = Math.min(game.player.vy, -680);
+      showToast(`🔥 ALEV TOPU! ${c} engel yok edildi!`);
+    }
+    syncHud();
+  }
+
+  function activateSkill2() {
+    if (!game.running || game.skill2Cd > 0) return;
+    const ch = getActiveChar();
+    game.skill2Cd = ch.skill2.cd;
+    sfx.play('skill');
+    if (ch.id === 'pikachu') {
+      // Elektrik Kalkanı: 3 saniye engellerden korunma
+      game.shieldTime = 3;
+      showToast('🛡️ ELEKTRİK KALKANI aktif (3 saniye)!');
+    } else if (ch.id === 'gorilla') {
+      // Demir Deri: 5 saniye koruma ve genişletilmiş platform dengesi
+      game.ironSkinTime = 5;
+      showToast('🛡️ DEMİR DERİ aktif (5 saniye)!');
+    } else if (ch.id === 'rabbit') {
+      // Havada Yön Değiştirme: Havada anında yön çevirip sıçrar
+      game.player.facing *= -1;
+      game.player.vx = game.player.facing * 430;
+      game.player.vy = -560;
+      showToast('🔄 HAVADA YÖN DEĞİŞTİRİLDİ!');
+    } else if (ch.id === 'dragon') {
+      // Ateş Patlaması: Çevredeki engelleri toplu temizler + roket sıçraması
+      destroyNearbyObstacles(10);
+      ensurePlatformsUpTo(game.floor + 40);
+      game.player.vy = -920;
+      showToast('💥 ATEŞ PATLAMASI! Çevredeki tüm engeller temizlendi!');
+    }
+    syncHud();
+  }
 
   function initSnow() {
     game.snow = Array.from({ length: 28 }, () => ({
@@ -2106,10 +2475,8 @@
     const dpr = window.devicePixelRatio || 1;
     const targetW = Math.min(540, rect.width);
     const targetH = rect.height;
-    canvas.style.width = `${targetW}px`;
-    canvas.style.height = `${targetH}px`;
-    canvas.width = Math.floor(targetW * dpr);
-    canvas.height = Math.floor(targetH * dpr);
+    canvas.style.width = `${targetW}px`; canvas.style.height = `${targetH}px`;
+    canvas.width = Math.floor(targetW * dpr); canvas.height = Math.floor(targetH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     game.w = targetW; game.h = targetH;
     initSnow();
@@ -2125,17 +2492,7 @@
     const baseW = Math.floor(minW + Math.random() * (maxW - minW));
     const x = game.wallW + Math.floor(Math.random() * Math.max(10, game.w - game.wallW * 2 - baseW));
     const moving = (floorNum > 15 && Math.random() < 0.22) || spec.effect === 'meteor' || spec.effect === 'wind';
-    return {
-      floor: floorNum,
-      x,
-      y: -floorNum * 76,
-      baseW,
-      w: baseW,
-      h: 14,
-      vx: moving ? (Math.random() < 0.5 ? 75 : -75) : 0,
-      broken: false,
-      spec
-    };
+    return { floor: floorNum, x, y: -floorNum * 76, baseW, w: baseW, h: 14, vx: moving ? (Math.random() < 0.5 ? 75 : -75) : 0, broken: false, spec };
   }
 
   function ensurePlatformsUpTo(targetFloor) {
@@ -2157,8 +2514,10 @@
 
   function resetGameToIdle() {
     game.running = false;
-    game.lollipopTime = 0;
-    game.bigStoneTime = 0;
+    game.lollipopTime = 0; game.bigStoneTime = 0;
+    game.skill1Cd = 0; game.skill2Cd = 0;
+    game.shieldTime = 0; game.speedBoostTime = 0; game.ironSkinTime = 0; game.stunTime = 0;
+    game.airJumpsLeft = getActiveChar().id === 'pikachu' ? 1 : 0;
     game.camY = -game.h + 90;
     game.floor = 0; game.earnedPoints = 0; game.combo = 0; game.comboTimer = 0;
     game.platforms = []; game.coins = []; game.particles = [];
@@ -2173,8 +2532,7 @@
     document.getElementById('ovStats').classList.add('hidden');
     document.getElementById('reviveRunBtn').classList.add('hidden');
     document.getElementById('ovTitle').textContent = 'Tırmanışa Hazır Mısın?';
-    document.getElementById('ovIcon').textContent = '🧊';
-    document.getElementById('startRunBtn').textContent = '🚀 Tek Kişilik Başlat';
+    document.getElementById('startRunBtn').textContent = '🚀 Oyunu Başlat';
     document.getElementById('gameOverlay').classList.remove('hidden');
     updateStoneBanner(0);
     syncHud();
@@ -2194,17 +2552,12 @@
     if (!currentUser) return;
     const isGold = Boolean(currentUser.isGold);
     if (!isGold && (currentUser.revives || 0) <= 0) return;
-    if (!isGold) {
-      currentUser.revives--;
-      saveUsers(users, currentUser);
-    }
-    // Oyuncuyu mevcut kattaki güvenli taş seviyesine geri yerleştir
+    if (!isGold) { currentUser.revives--; saveUsers(users, currentUser); }
     const safePlat = game.platforms.find(pl => !pl.broken && pl.floor >= Math.max(0, game.floor - 1)) || makePlatform(game.floor);
     if (!game.platforms.includes(safePlat)) game.platforms.push(safePlat);
     game.player.x = safePlat.x + safePlat.w / 2;
     game.player.y = safePlat.y - game.player.r - 4;
-    game.player.vx = 0;
-    game.player.vy = -480;
+    game.player.vx = 0; game.player.vy = -480;
     game.camY = game.player.y - game.h * 0.55;
     game.running = true;
     document.getElementById('gameOverlay').classList.add('hidden');
@@ -2217,14 +2570,15 @@
     const parts = [];
     if (game.lollipopTime > 0) parts.push(`🍭 Lolipop: ${Math.ceil(game.lollipopTime)}sn`);
     if (game.bigStoneTime > 0) parts.push(`🪨 Büyük Taş: ${Math.ceil(game.bigStoneTime)}sn`);
+    if (game.shieldTime > 0) parts.push(`🛡️ Kalkan: ${Math.ceil(game.shieldTime)}sn`);
+    if (game.speedBoostTime > 0) parts.push(`💨 Hız: ${Math.ceil(game.speedBoostTime)}sn`);
+    if (game.stunTime > 0) parts.push(`⚡ Sersemledi: ${Math.ceil(game.stunTime)}sn`);
     const label = parts.join(' | ');
     lollipopHud.textContent = label;
     lollipopHud.classList.toggle('hidden', !label);
   }
 
-  function lollipopSpeed() {
-    return Math.max(200, (game.w - 2 * (game.wallW + game.player.r)) / 0.68);
-  }
+  function lollipopSpeed() { return Math.max(200, (game.w - 2 * (game.wallW + game.player.r)) / 0.68); }
 
   function scatterLollipopStars(x, y, count, direction) {
     for (let index = 0; index < count; index++) {
@@ -2240,48 +2594,53 @@
     if (!game.running || !currentUser) return;
     const isGold = Boolean(currentUser.isGold);
     if (!isGold && (currentUser.lollipops || 0) <= 0) { showToast('Lolipop hakkın yok!'); return; }
-    if (!isGold) {
-      currentUser.lollipops--;
-      saveUsers(users, currentUser);
-    }
+    if (!isGold) { currentUser.lollipops--; saveUsers(users, currentUser); }
     const player = game.player;
-    game.lollipopTime = LOLLIPOP_SECONDS;
-    game.lollipopTrail = 0;
+    game.lollipopTime = LOLLIPOP_SECONDS; game.lollipopTrail = 0;
     player.vx = player.facing * lollipopSpeed();
     player.vy = Math.min(player.vy, -580);
     player.onGround = false;
     scatterLollipopStars(player.x, player.y, 12, -player.facing);
-    syncLollipopHud();
-    syncHud();
+    syncLollipopHud(); syncHud();
   }
 
   function activateBigStone() {
     if (!game.running || !currentUser) return;
     const isGold = Boolean(currentUser.isGold);
     if (!isGold && (currentUser.bigStones || 0) <= 0) { showToast('Taş Büyütme hakkın yok!'); return; }
-    if (!isGold) {
-      currentUser.bigStones--;
-      saveUsers(users, currentUser);
-    }
+    if (!isGold) { currentUser.bigStones--; saveUsers(users, currentUser); }
     game.bigStoneTime = 15;
     sfx.play('coin');
-    syncLollipopHud();
-    syncHud();
+    syncLollipopHud(); syncHud();
     showToast('🪨 Tüm taşlar 15 saniye boyunca büyütüldü!');
   }
 
   function triggerJump() {
-    if (!game.running) return;
+    if (!game.running || game.stunTime > 0) return;
     const p = game.player;
-    if (!p.onGround) return;
+    const ch = getActiveChar();
+
+    // Pikaçu Pasifi: Havada Çift Zıplama
+    if (!p.onGround) {
+      if (ch.id === 'pikachu' && game.airJumpsLeft > 0) {
+        game.airJumpsLeft--;
+      } else {
+        return;
+      }
+    }
+
     let mult = 1.0;
     if (currentUser?.isGold || currentUser?.upgrades?.superJump) mult += 0.22;
     if (currentUser?.isGold || currentUser?.upgrades?.megaJump) mult += 0.45;
+    if (ch.id === 'gorilla') mult += 0.20; // Goril Pasifi: Güçlü Zıplama
+    if (ch.id === 'dragon') mult += 0.15;  // Ejderha Öfkesi güç bonusu
+
     p.vy = -(560 * mult + Math.min(220, Math.abs(p.vx) * 0.48));
+    if (ch.id === 'rabbit') p.vx *= 1.28; // Tavşan Pasifi: Uzun Zıplama
     p.onGround = false;
     sfx.play('jump');
     for (let i = 0; i < 6; i++) {
-      game.particles.push({ x: p.x, y: p.y + p.r, vx: (Math.random() - 0.5) * 120, vy: Math.random() * 60, life: 0.35, color: '#38bdf8' });
+      game.particles.push({ x: p.x, y: p.y + p.r, vx: (Math.random() - 0.5) * 120, vy: Math.random() * 60, life: 0.35, color: ch.color });
     }
   }
 
@@ -2289,17 +2648,11 @@
     if (!game.running || !currentUser) return;
     const isGold = Boolean(currentUser.isGold);
     let power = 0, label = '';
-    if (isGold) {
-      power = 1580; label = '👑 GOLD MEGA FIRLATMA!';
-    } else if ((currentUser.launches?.mega || 0) > 0) {
-      currentUser.launches.mega--; power = 1580; label = '🔥 MEGA FIRLATMA!';
-    } else if ((currentUser.launches?.super || 0) > 0) {
-      currentUser.launches.super--; power = 1120; label = '🚀 SÜPER FIRLATMA!';
-    } else {
-      showToast('Fırlatma hakkın yok! Marketten al.'); return;
-    }
+    if (isGold) { power = 1580; label = '👑 GOLD MEGA FIRLATMA!'; }
+    else if ((currentUser.launches?.mega || 0) > 0) { currentUser.launches.mega--; power = 1580; label = '🔥 MEGA FIRLATMA!'; }
+    else if ((currentUser.launches?.super || 0) > 0) { currentUser.launches.super--; power = 1120; label = '🚀 SÜPER FIRLATMA!'; }
+    else { showToast('Fırlatma hakkın yok! Marketten al.'); return; }
 
-    // DÜZELTME: Birden fazla fırlatmaya basıldığında ilerideki tüm taşları önceden üret!
     const projectedFloor = Math.max(game.floor, Math.ceil(-game.player.y / 76)) + 55;
     ensurePlatformsUpTo(projectedFloor);
 
@@ -2307,17 +2660,13 @@
     game.player.onGround = false;
     sfx.play('launch');
     showToast(label);
-    for (let i = 0; i < 18; i++) {
-      game.particles.push({ x: game.player.x, y: game.player.y + 10, vx: (Math.random() - 0.5) * 200, vy: 80 + Math.random() * 140, life: 0.55, color: '#fb923c' });
-    }
     if (!isGold) saveUsers(users, currentUser);
     syncHud();
   }
 
   function endRun() {
     game.running = false;
-    game.lollipopTime = 0;
-    game.bigStoneTime = 0;
+    game.lollipopTime = 0; game.bigStoneTime = 0;
     syncLollipopHud();
     sfx.play('gameover');
 
@@ -2332,26 +2681,24 @@
 
     const isGold = Boolean(currentUser?.isGold);
     const revCount = isGold ? '∞' : (currentUser?.revives || 0);
-    const revBtn = document.getElementById('reviveRunBtn');
     document.getElementById('reviveBtnCount').textContent = revCount;
-    revBtn.classList.toggle('hidden', !isGold && (currentUser?.revives || 0) <= 0);
+    document.getElementById('reviveRunBtn').classList.toggle('hidden', !isGold && (currentUser?.revives || 0) <= 0);
 
     document.getElementById('ovIcon').textContent = game.floor >= 50 ? '🏆' : '💥';
     document.getElementById('ovTitle').textContent = game.floor >= 50 ? 'Efsane Tırmanış!' : 'Düştün!';
     document.getElementById('ovFloor').textContent = `${game.floor}. Kat (${getRankTitle(currentUser)})`;
     document.getElementById('ovEarned').textContent = `+${earned.toLocaleString('tr-TR')} 🪙`;
     document.getElementById('ovStats').classList.remove('hidden');
-    document.getElementById('startRunBtn').textContent = '🔄 Yeni Oyun Başlat';
+    document.getElementById('startRunBtn').textContent = '🔄 Tekrar Oyna';
     document.getElementById('gameOverlay').classList.remove('hidden');
     document.getElementById('comboBadge').classList.add('hidden');
-
-    // Admin bilgilendirme yayınladıysa oyun bitiminde de göster
     showAnnouncementIfNew(true);
   }
 
   function getActivePointsMultiplier() {
     const goldMult = currentUser?.isGold ? 10 : 1;
-    return goldMult * livePointsMult;
+    const dragonBonus = getActiveChar().id === 'dragon' ? 1.5 : 1;
+    return goldMult * livePointsMult * dragonBonus;
   }
 
   function updateGame(dt) {
@@ -2361,25 +2708,40 @@
     }
     if (!game.running) return;
     const p = game.player;
+    const ch = getActiveChar();
+
+    // Cooldown & buff timers
+    let hudDirty = false;
+    if (game.skill1Cd > 0) { game.skill1Cd = Math.max(0, game.skill1Cd - dt); hudDirty = true; }
+    if (game.skill2Cd > 0) { game.skill2Cd = Math.max(0, game.skill2Cd - dt); hudDirty = true; }
+    if (game.shieldTime > 0) { game.shieldTime = Math.max(0, game.shieldTime - dt); syncLollipopHud(); }
+    if (game.speedBoostTime > 0) { game.speedBoostTime = Math.max(0, game.speedBoostTime - dt); syncLollipopHud(); }
+    if (game.ironSkinTime > 0) { game.ironSkinTime = Math.max(0, game.ironSkinTime - dt); }
+    if (game.stunTime > 0) { game.stunTime = Math.max(0, game.stunTime - dt); syncLollipopHud(); }
+    if (game.bigStoneTime > 0) { game.bigStoneTime = Math.max(0, game.bigStoneTime - dt); syncLollipopHud(); }
+    if (hudDirty) syncHud();
+
     const lollipopActive = game.lollipopTime > 0;
-    const accel = 1650, maxVx = 390;
+    const speedMult = game.speedBoostTime > 0 ? 1.65 : (ch.id === 'rabbit' ? 1.15 : 1.0);
+    const accel = 1650 * speedMult, maxVx = 390 * speedMult;
 
-    if (game.bigStoneTime > 0) {
-      game.bigStoneTime = Math.max(0, game.bigStoneTime - dt);
-      syncLollipopHud();
+    if (game.stunTime > 0) {
+      p.vx *= 0.85;
+    } else if (lollipopActive) {
+      p.vx = p.facing * lollipopSpeed();
+    } else if (game.keys.left) {
+      p.vx = Math.max(-maxVx, p.vx - accel * dt); p.facing = -1;
+    } else if (game.keys.right) {
+      p.vx = Math.min(maxVx, p.vx + accel * dt); p.facing = 1;
+    } else {
+      p.vx *= Math.pow(0.002, dt);
     }
-
-    if (lollipopActive) { p.vx = p.facing * lollipopSpeed(); }
-    else if (game.keys.left) { p.vx = Math.max(-maxVx, p.vx - accel * dt); p.facing = -1; }
-    else if (game.keys.right) { p.vx = Math.min(maxVx, p.vx + accel * dt); p.facing = 1; }
-    else { p.vx *= Math.pow(0.002, dt); }
 
     if (game.keys.jump && p.onGround) triggerJump();
 
     const prevY = p.y;
     p.vy += 1280 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
 
-    // Fırlatma sırasında kamera çok hızlı yukarı çıktığında taşlar her zaman önceden üretilsin
     const currentApproxFloor = Math.max(game.floor, Math.ceil(-p.y / 76));
     ensurePlatformsUpTo(currentApproxFloor + 35);
 
@@ -2390,8 +2752,7 @@
       p.x = direction === 1 ? leftEdge : rightEdge;
       if (lollipopActive) {
         if (p.facing !== direction) {
-          p.facing = direction;
-          p.vx = direction * lollipopSpeed();
+          p.facing = direction; p.vx = direction * lollipopSpeed();
           p.vy = Math.min(p.vy, -610);
           scatterLollipopStars(p.x - direction * p.r, p.y, 16, direction);
           sfx.play('jump');
@@ -2409,13 +2770,10 @@
       }
       game.lollipopTime = Math.max(0, game.lollipopTime - dt);
       syncLollipopHud();
-      if (!game.lollipopTime) {
-        p.vx = Math.max(-maxVx, Math.min(maxVx, p.vx));
-        syncHud();
-      }
+      if (!game.lollipopTime) { p.vx = Math.max(-maxVx, Math.min(maxVx, p.vx)); syncHud(); }
     }
 
-    const stoneScale = game.bigStoneTime > 0 ? 1.65 : 1.0;
+    const stoneScale = (game.bigStoneTime > 0 ? 1.65 : 1.0) * (game.ironSkinTime > 0 ? 1.25 : 1.0);
     for (const pl of game.platforms) {
       if (pl.floor > 0) {
         pl.w = Math.min(game.w - game.wallW * 2, Math.floor(pl.baseW * stoneScale));
@@ -2435,11 +2793,13 @@
         if (p.x + p.r * 0.6 >= pl.x && p.x - p.r * 0.6 <= pl.x + pl.w) {
           if (prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
             p.y = pl.y - p.r; p.vy = 0; p.onGround = true;
+            game.airJumpsLeft = ch.id === 'pikachu' ? 1 : 0;
 
-            // Taş mekaniği etkileri
             const eff = pl.spec?.effect || 'none';
-            if (eff === 'wind' || eff === 'chaos') p.vx += (Math.random() < 0.5 ? -140 : 140);
-            else if (eff === 'bomb' || eff === 'golem' || eff === 'feather') { p.vy = -780; p.onGround = false; }
+            if (game.shieldTime <= 0 && game.ironSkinTime <= 0) {
+              if (eff === 'wind' || eff === 'chaos') p.vx += (Math.random() < 0.5 ? -140 : 140);
+            }
+            if (eff === 'bomb' || eff === 'golem' || eff === 'feather') { p.vy = -780; p.onGround = false; }
             else if (eff === 'teleport' || eff === 'slow_tp') {
               pl.x = game.wallW + Math.random() * Math.max(10, game.w - game.wallW * 2 - pl.w);
             }
@@ -2463,14 +2823,14 @@
               const stoneBonus = Math.round((pl.spec?.hpMult || 1) * 10);
               if (diff >= 2) {
                 game.combo += diff; game.comboTimer = 2.4;
-                const gain = (diff * 15 + stoneBonus) * mult;
+                const gain = Math.round((diff * 15 + stoneBonus) * mult);
                 game.earnedPoints += gain;
                 sfx.play('combo');
                 const cb = document.getElementById('comboBadge');
                 cb.textContent = `KOMBO x${game.combo}! (+${gain.toLocaleString('tr-TR')} 🪙)`;
                 cb.classList.remove('hidden');
               } else {
-                game.earnedPoints += stoneBonus * mult;
+                game.earnedPoints += Math.round(stoneBonus * mult);
               }
               document.getElementById('hudFloor').textContent = game.floor;
             }
@@ -2488,13 +2848,12 @@
     for (const c of game.coins) {
       if (!c.taken && Math.hypot(c.x - p.x, c.y - p.y) < p.r + 14) {
         c.taken = true;
-        game.earnedPoints += 25 * getActivePointsMultiplier();
+        game.earnedPoints += Math.round(25 * getActivePointsMultiplier());
         sfx.play('coin');
         for (let i = 0; i < 6; i++) game.particles.push({ x: c.x, y: c.y, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, life: 0.35, color: '#fbbf24' });
       }
     }
 
-    // Kamera takibi: Oyuncu ne kadar hızlı fırlarsa fırlasın kamera gecikmeden takip eder
     const targetCamY = p.y - game.h * 0.42;
     if (targetCamY < game.camY) game.camY = targetCamY;
     if (game.floor >= 5) {
@@ -2502,8 +2861,6 @@
       game.camY -= game.autoScrollSpeed * dt;
     }
 
-    // DÜZELTME: Sadece ekranın çok altında kalan (kameranın 350px altındaki) eski taşları temizle;
-    // yukarıdaki taşlar fırlatma sırasında kesinlikle silinmez!
     const cutY = game.camY + game.h + 350;
     game.platforms = game.platforms.filter(pl => pl.y < cutY);
     game.coins = game.coins.filter(c => !c.taken && c.y < cutY);
@@ -2565,56 +2922,44 @@
           const radius = pt.size * (point % 2 ? 0.38 : 1);
           const x = pt.x + Math.cos(angle) * radius;
           const y = pt.y + Math.sin(angle) * radius;
-          if (point === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          if (point === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
-      } else {
-        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
-      }
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      } else { ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); }
+      ctx.fill(); ctx.globalAlpha = 1;
     }
 
-    // Multiplayer Rakiplerini Kendi Renkleriyle Çiz
     if (mpState.inMatch && mpState.roomData && currentUser) {
       for (const op of mpState.roomData.players) {
         if (op.username === currentUser.username) continue;
         const opY = -(op.floor || 0) * 76 - 15;
         const opX = op.x || game.w / 2;
         if (opY >= game.camY - 50 && opY <= game.camY + game.h + 50) {
-          ctx.globalAlpha = 0.78;
+          ctx.globalAlpha = 0.8;
           ctx.fillStyle = op.color || '#f43f5e';
           ctx.beginPath(); ctx.arc(opX, opY, 13, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
           ctx.fillText(`${op.username} (${op.floor}K)`, opX, opY - 18);
           ctx.globalAlpha = 1;
         }
       }
     }
 
-    // Ana Oyuncu (Multiplayer'da kendi seçtiği renkle görünür)
     const p = game.player;
+    const ch = getActiveChar();
     const myMp = mpState.inMatch && mpState.roomData ? mpState.roomData.players.find(x => x.username === currentUser?.username) : null;
-    const playerColor = myMp?.color || '#0ea5e9';
+    const playerColor = myMp?.color || ch.color;
 
-    if (game.lollipopTime > 0) {
-      const halo = ctx.createRadialGradient(p.x, p.y, p.r, p.x, p.y, p.r + 23);
-      halo.addColorStop(0, 'rgba(255, 205, 112, 0.72)');
-      halo.addColorStop(1, 'rgba(255, 156, 206, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 23, 0, Math.PI * 2); ctx.fill();
+    if (game.shieldTime > 0 || game.lollipopTime > 0) {
+      ctx.strokeStyle = game.shieldTime > 0 ? '#38bdf8' : '#ffe6a6';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 7, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.fillStyle = playerColor; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = game.lollipopTime > 0 ? '#ffe6a6' : '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.fillStyle = '#ef4444'; ctx.fillRect(p.x - p.r + 2, p.y - 6, p.r * 2 - 4, 4);
-    ctx.fillStyle = '#ffffff';
-    const ex = p.x + p.facing * 5;
-    ctx.beginPath(); ctx.arc(ex - 3, p.y, 3, 0, Math.PI * 2); ctx.arc(ex + 4, p.y, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(ex - 3 + p.facing, p.y, 1.4, 0, Math.PI * 2); ctx.arc(ex + 4 + p.facing, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ch.emoji, p.x, p.y + 1);
 
     ctx.restore();
   }
@@ -2626,7 +2971,9 @@
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       game.keys.jump = true; if (game.running) triggerJump();
     }
-    if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerLaunch();
+    if (e.code === 'KeyE' || e.code === 'ShiftLeft') triggerLaunch();
+    if (e.code === 'Digit1') activateSkill1();
+    if (e.code === 'Digit2') activateSkill2();
   });
   window.addEventListener('keyup', e => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.keys.left = false;
@@ -2650,6 +2997,8 @@
   jumpBtn.addEventListener('pointerup', () => { game.keys.jump = false; });
   jumpBtn.addEventListener('pointercancel', () => { game.keys.jump = false; });
   document.getElementById('touchLaunch').addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); triggerLaunch(); });
+  document.getElementById('btnSkill1').addEventListener('click', activateSkill1);
+  document.getElementById('btnSkill2').addEventListener('click', activateSkill2);
   document.getElementById('touchLollipop').addEventListener('click', activateLollipop);
   document.getElementById('touchBigStone').addEventListener('click', activateBigStone);
   document.getElementById('touchHammer').addEventListener('click', triggerHammer);
@@ -2672,7 +3021,7 @@
     document.getElementById('btnSound').textContent = sfx.muted ? '🔇' : '🔊';
   });
 
-  // --- Main Loop & Cloud Sync ---
+  // --- Main Loop & Kota Dostu Akıllı Senkronizasyon (60 sn Genel / 5 sn Aktif MP) ---
   let lastT = 0, hbTick = 0;
   function loop(ts) {
     if (!lastT) lastT = ts;
@@ -2682,8 +3031,14 @@
       updateGame(dt);
       renderGame();
       hbTick += dt;
-      if (hbTick > 10) {
+      if (hbTick > 55) {
         hbTick = 0;
+        // 10 dakika hareketsiz kalan oyuncuyu otomatik uyku moduna alıp Firebase bağlantısını kes
+        if (Date.now() - lastActivityAt > 600000 && !game.running) {
+          document.getElementById('btnLogout').click();
+          showToast('10 dakika hareketsiz kalındığı için otomatik çıkış yapıldı.');
+          return;
+        }
         currentUser.online = true;
         currentUser.lastSeen = Date.now();
         saveUsers(users, currentUser);
@@ -2693,43 +3048,43 @@
   }
 
   window.addEventListener('resize', resizeCanvas);
+
   if (CLOUD_ENABLED) {
+    // 1. Genel arka plan senkronizasyonu: 60 saniyede bir (Firebase 429 kotasını %96 korur)
     setInterval(async () => {
-      await syncFromCloudIfEnabled();
+      if (document.hidden) return;
+      await syncFromCloudIfEnabled(false);
       if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminUsers();
+    }, 60000);
 
-      // Multiplayer oda senkronizasyonu
-      if (mpState.roomId && currentUser) {
-        const freshRoom = await fetchRoomById(mpState.roomId);
-        if (freshRoom) {
-          mpState.roomData = freshRoom;
-          if (!mpState.inMatch && freshRoom.status === 'playing') {
-            beginMultiplayerMatch(freshRoom);
-          } else if (!mpState.inMatch && !mpModal.classList.contains('hidden')) {
-            renderMpActiveRoom();
-          } else if (mpState.inMatch) {
-            const me = freshRoom.players.find(p => p.username === currentUser.username);
-            if (me) {
-              me.floor = game.floor;
-              me.x = Math.round(game.player.x);
-              me.alive = game.running;
-              freshRoom.updatedAt = Date.now();
-              await saveRoomToCloud(freshRoom);
-            }
-            if (freshRoom.hammerEvent) applyIncomingHammer(freshRoom.hammerEvent);
-
-            const hud = document.getElementById('mpLiveHud');
-            hud.classList.remove('hidden');
-            hud.innerHTML = `<div style="color:#f472b6;">⚔️ Oda #${freshRoom.id}</div>` +
-              freshRoom.players.map(pl => `<div style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:${pl.color};display:inline-block;"></span><span>${pl.username}: ${pl.floor || 0}K</span></div>`).join('');
-          }
+    // 2. Sadece aktif Multiplayer odası / maçı içindeyken 5 saniyelik senkronizasyon
+    setInterval(async () => {
+      if (document.hidden || !mpState.roomId || !currentUser) return;
+      const freshRoom = await fetchRoomById(mpState.roomId);
+      if (!freshRoom) return;
+      mpState.roomData = freshRoom;
+      if (!mpState.inMatch && freshRoom.status === 'playing') {
+        beginMultiplayerMatch(freshRoom);
+      } else if (!mpState.inMatch && !mpModal.classList.contains('hidden')) {
+        renderMpActiveRoom();
+      } else if (mpState.inMatch) {
+        const me = freshRoom.players.find(p => p.username === currentUser.username);
+        if (me) {
+          me.floor = game.floor; me.x = Math.round(game.player.x); me.alive = game.running;
+          freshRoom.updatedAt = Date.now();
+          await saveRoomToCloud(freshRoom);
         }
+        if (freshRoom.actionEvent) handleIncomingMpAction(freshRoom.actionEvent);
+        const hud = document.getElementById('mpLiveHud');
+        hud.classList.remove('hidden');
+        hud.innerHTML = `<div style="color:#f472b6;">⚔️ Oda #${freshRoom.id}</div>` +
+          freshRoom.players.map(pl => `<div style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:${pl.color};display:inline-block;"></span><span>${pl.username}: ${pl.floor || 0}K</span></div>`).join('');
       }
-    }, 2200);
+    }, 5000);
   }
 
   window.onload = async () => {
-    await syncFromCloudIfEnabled();
+    await syncFromCloudIfEnabled(false);
     resizeCanvas();
     const sName = getSessionUsername();
     if (sName) {
