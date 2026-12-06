@@ -1,0 +1,3239 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Buz Kulesi v2.3 — Çok Oyunculu & Yetki Hiyerarşili</title>
+<style>
+  :root {
+    --bg-dark: #061121;
+    --bg-panel: #0f172a;
+    --bg-card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --sky: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --indigo: #818cf8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg-dark); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .hidden { display: none !important; }
+
+  /* Auth Screen */
+  #authView {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: radial-gradient(circle at top, #0f294a 0%, #061121 75%);
+  }
+  .auth-box {
+    width: 100%; max-width: 390px; background: rgba(15, 23, 42, 0.94);
+    border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .auth-title { text-align: center; font-size: 24px; font-weight: 900; color: #7dd3fc; margin: 0 0 4px; }
+  .auth-sub { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 16px; }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    padding: 9px; border-radius: 12px; border: 1px solid var(--border);
+    background: #020617; color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .tab-btn.active-login { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .tab-btn.active-reg { background: #059669; color: #fff; border-color: #34d399; }
+  .inp {
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: #020617; color: #fff; font-size: 13px; margin-bottom: 10px; outline: none;
+  }
+  .inp:focus { border-color: var(--sky); }
+  .btn {
+    border: none; border-radius: 12px; padding: 10px 12px; font-weight: 800;
+    font-size: 12px; cursor: pointer; color: #fff; transition: transform 0.08s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-sky { background: #0284c7; }
+  .btn-emerald { background: #059669; }
+  .btn-amber { background: #d97706; }
+  .btn-rose { background: #e11d48; }
+  .btn-indigo { background: #4f46e5; }
+  .btn-dark { background: #1e293b; border: 1px solid var(--border); }
+  .err-msg { color: #fda4af; font-size: 11px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+
+  /* Main App Layout */
+  #appView { width: 100%; height: 100%; display: flex; flex-direction: column; }
+  #topHud {
+    flex-shrink: 0; background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid #1e293b;
+    padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; z-index: 20;
+  }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .hud-pill {
+    background: #020617; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 4px 8px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .badge-gold {
+    background: linear-gradient(90deg, #f59e0b, #fde047); color: #0f172a;
+    font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+  }
+  .badge-role {
+    background: rgba(129, 140, 248, 0.2); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.45);
+    font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .mini-btn { padding: 5px 8px; font-size: 11px; border-radius: 9px; }
+
+  /* Game Stage */
+  #stageWrap {
+    position: relative; flex: 1; width: 100%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; background: #040c18;
+  }
+  #gameCanvas { display: block; width: 100%; height: 100%; max-width: 540px; }
+  #stoneBanner {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(2, 6, 23, 0.82); border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 12px; font-size: 11px; font-weight: 800; color: #e2e8f0;
+    pointer-events: none; white-space: nowrap; z-index: 8;
+  }
+  #lollipopHud {
+    position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9); border: 1px solid #f59e0b; border-radius: 999px;
+    padding: 3px 10px; font-size: 10px; font-weight: 800; color: #fde68a; z-index: 8;
+  }
+  #comboBadge {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(245, 158, 11, 0.92); color: #0f172a; font-weight: 900; font-size: 12px;
+    padding: 4px 12px; border-radius: 999px; z-index: 8;
+  }
+  #mpLiveHud {
+    position: absolute; top: 8px; right: 8px; background: rgba(2, 6, 23, 0.85);
+    border: 1px solid #334155; border-radius: 10px; padding: 6px 8px;
+    font-size: 10px; font-weight: 800; z-index: 9; max-width: 150px;
+  }
+
+  /* Overlay */
+  #gameOverlay {
+    position: absolute; inset: 0; background: rgba(2, 6, 23, 0.72);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 12;
+  }
+  .ov-card {
+    width: 100%; max-width: 340px; background: rgba(15, 23, 42, 0.96);
+    border: 1px solid var(--border); border-radius: 20px; padding: 18px; text-align: center;
+  }
+
+  /* Touch / Skill Bar */
+  #bottomControls {
+    flex-shrink: 0; background: rgba(15, 23, 42, 0.97); border-top: 1px solid #1e293b;
+    padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; z-index: 20;
+  }
+  .skill-strip { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+  .pad-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .pad-btn {
+    padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border);
+    background: #020617; color: #fff; font-weight: 900; font-size: 12px; cursor: pointer;
+  }
+  .pad-jump { background: #0369a1; border-color: #38bdf8; }
+  .pad-launch { background: #b45309; border-color: #fbbf24; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+    display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 50;
+  }
+  .modal-backdrop.top-modal { z-index: 90; }
+  .modal-card {
+    width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px;
+    padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .modal-title { font-size: 16px; font-weight: 900; margin: 0; }
+  .close-x {
+    background: #1e293b; color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 10px; width: 30px; height: 30px; font-weight: 900; cursor: pointer;
+  }
+  .list-card {
+    background: #020617; border: 1px solid #1e293b; border-radius: 14px;
+    padding: 10px; margin-bottom: 8px;
+  }
+  .list-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .small-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .act-btn { padding: 5px 8px; font-size: 10px; border-radius: 8px; }
+  .act-green { background: #059669; }
+  .act-sky { background: #0284c7; }
+  .act-amber { background: #d97706; }
+  .act-red { background: #e11d48; }
+  .act-indigo { background: #4f46e5; }
+  .act-gold { background: linear-gradient(90deg, #f59e0b, #eab308); color: #0f172a; }
+  .online-dot { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+  .is-online { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+  .is-offline { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+
+  /* Maintenance Screen */
+  #maintenanceScreen {
+    position: fixed; inset: 0; background: #020617; z-index: 120;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .maint-box {
+    width: 100%; max-width: 400px; background: #0f172a; border: 1px solid #f59e0b;
+    border-radius: 20px; padding: 20px; text-align: center;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--sky); color: #fff;
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    max-width: 90vw; text-align: center;
+  }
+
+  /* Multiplayer Room */
+  .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .team-box { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 8px; min-height: 110px; }
+  .mp-slot {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    background: #0f172a; border: 1px solid #1e293b; border-radius: 8px;
+    padding: 5px 7px; margin-bottom: 5px; font-size: 11px;
+  }
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  @keyframes adminPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); border-color: #facc15; }
+    50% { box-shadow: 0 0 12px 2px rgba(250, 204, 21, 0.75); border-color: #fef08a; }
+  }
+  .admin-blink { animation: adminPulse 1.4s infinite; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- Maintenance Lock Screen -->
+<div id="maintenanceScreen" class="hidden">
+  <div class="maint-box">
+    <div style="font-size:38px;">🔧</div>
+    <h2 style="margin:8px 0 6px;color:#fbbf24;font-size:19px;">Sistem Bakımda</h2>
+    <p id="maintReasonDisplay" style="font-size:12px;color:#e2e8f0;margin:0 0 10px;">Sistem bakımı yapılmaktadır.</p>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:14px;">Tahmini Bitiş: <strong id="maintEndDisplay" style="color:#7dd3fc;">Belirtilmedi</strong></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button id="btnMaintRecheck" type="button" class="btn btn-sky">🔄 Tekrar Kontrol Et</button>
+      <button id="btnMaintAdminLogin" type="button" class="btn btn-dark">🔑 Yetkili Girişi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auth View -->
+<div id="authView">
+  <div class="auth-box">
+    <h1 class="auth-title">🧊 BUZ KULESİ</h1>
+    <p class="auth-sub">v2.3 • Canlı Senkronizasyon & 1000 Kat Taş Sistemi</p>
+    <div class="auth-tabs">
+      <button id="tabLogin" type="button" class="tab-btn active-login">Giriş Yap</button>
+      <button id="tabRegister" type="button" class="tab-btn">Kayıt Ol</button>
+    </div>
+
+    <form id="loginForm">
+      <input id="loginUser" class="inp" type="text" placeholder="Kullanıcı adı" autocomplete="username" />
+      <input id="loginPass" class="inp" type="password" placeholder="Şifre" autocomplete="current-password" />
+      <div id="loginError" class="err-msg hidden"></div>
+      <button id="loginSubmitBtn" type="submit" class="btn btn-sky" style="width:100%;">Giriş Yap</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <input id="regUser" class="inp" type="text" placeholder="Yeni kullanıcı adı (en az 3 karakter)" />
+      <input id="regPass" class="inp" type="password" placeholder="Yeni şifre (en az 4 karakter)" />
+      <div id="regError" class="err-msg hidden"></div>
+      <button id="regSubmitBtn" type="submit" class="btn btn-emerald" style="width:100%;">Kayıt Ol ve Başla</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main App View -->
+<div id="appView" class="hidden">
+  <div id="topHud">
+    <div class="hud-row">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <span class="hud-pill">
+          <span id="hudCharEmoji">🧊</span>
+          <span id="hudMemberNo" style="color:#38bdf8;">#1</span>
+          <span id="hudUsername">Oyuncu</span>
+          <span id="hudGoldBadge" class="badge-gold hidden">GOLD</span>
+          <span id="hudAdminBadge" class="badge-role hidden"></span>
+        </span>
+        <span class="hud-pill" style="color:#fcd34d;">🪙 <span id="hudPoints">0</span></span>
+        <span class="hud-pill" style="color:#67e8f9;">🏔️ Kat: <span id="hudBestFloor">0</span> (Şimdi: <span id="hudFloor">0</span>)</span>
+        <span class="hud-pill" style="color:#c4b5fd;">Lv.<span id="hudLevel">1</span> • <span id="hudRankTitle">Asker I</span></span>
+        <span id="hudCloudBadge" class="hud-pill" style="color:#34d399;">☁️ 1x</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnCharSelect" type="button" class="btn btn-indigo mini-btn">🎭 Karakter</button>
+        <button id="btnMultiplayer" type="button" class="btn btn-emerald mini-btn">⚔️ Çoklu</button>
+        <button id="btnMarket" type="button" class="btn btn-amber mini-btn">🛒 Market</button>
+        <button id="btnLeaders" type="button" class="btn btn-sky mini-btn">🏆 Sıra</button>
+        <button id="btnAdmin" type="button" class="btn btn-rose mini-btn hidden">👑 Yönetim</button>
+      </div>
+    </div>
+    <div class="hud-row">
+      <div id="cloudStatusText" style="font-size:10px;color:#34d399;font-weight:800;">Bulut: Canlı Aktif ✓</div>
+      <div class="top-actions">
+        <button id="btnUpdates" type="button" class="btn btn-dark mini-btn">📋 Güncellemeler</button>
+        <button id="btnContactAdmin" type="button" class="btn btn-dark mini-btn">✉️ Bildirim</button>
+        <button id="btnPassword" type="button" class="btn btn-dark mini-btn">🔑 Şifre</button>
+        <button id="btnSound" type="button" class="btn btn-dark mini-btn">🔊</button>
+        <button id="btnLogout" type="button" class="btn btn-rose mini-btn">Çıkış</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stageWrap">
+    <div id="stoneBanner">Bölüm 1 • Standart Taş (1.0x HP)</div>
+    <div id="lollipopHud" class="hidden"></div>
+    <div id="comboBadge" class="hidden"></div>
+    <div id="mpLiveHud" class="hidden"></div>
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="gameOverlay">
+      <div class="ov-card">
+        <div id="ovIcon" style="font-size:36px;">🧊</div>
+        <div id="ovCharName" style="font-size:12px;color:#7dd3fc;font-weight:800;margin-top:4px;">🧊 Standart Kuleci</div>
+        <h2 id="ovTitle" style="margin:6px 0 10px;font-size:18px;font-weight:900;">Tırmanışa Hazır Mısın?</h2>
+        <div id="ovStats" class="hidden" style="background:#020617;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:12px;font-size:12px;">
+          <div>Ulaşılan Kat: <strong id="ovFloor" style="color:#67e8f9;">0. Kat</strong></div>
+          <div style="margin-top:4px;">Kazanılan Puan: <strong id="ovEarned" style="color:#fcd34d;">+0 🪙</strong></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="startRunBtn" type="button" class="btn btn-emerald" style="width:100%;padding:11px;">🚀 Oyunu Başlat</button>
+          <button id="reviveRunBtn" type="button" class="btn btn-amber hidden" style="width:100%;padding:10px;">💖 Canlan (Kalan: <span id="reviveBtnCount">0</span>)</button>
+          <button id="ovOpenCharBtn" type="button" class="btn btn-indigo" style="width:100%;padding:9px;">🎭 Karakter & Yetenekler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottomControls">
+    <div class="skill-strip">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button id="btnSkill1" type="button" class="btn act-btn act-sky" disabled>🔒 Yetenek 1</button>
+        <button id="btnSkill2" type="button" class="btn act-btn act-indigo" disabled>🔒 Yetenek 2</button>
+        <span id="passiveSkillBadge" class="hud-pill" style="font-size:10px;color:#a5b4fc;">Pasif: Yok</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button id="touchAutoJump" type="button" class="btn act-btn act-sky">🤖 Oto (<span id="autoJumpCount">0</span>)</button>
+        <button id="touchLollipop" type="button" class="btn act-btn act-amber">🍭 (<span id="lollipopCount">0</span>)</button>
+        <button id="touchBigStone" type="button" class="btn act-btn act-indigo">🪨 (<span id="bigStoneCount">0</span>)</button>
+        <button id="touchHammer" type="button" class="btn act-btn act-red hidden">🔨 (<span id="hammerCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="pad-row">
+      <button id="touchLeft" type="button" class="pad-btn">⬅️ SOL</button>
+      <button id="touchRight" type="button" class="pad-btn">SAĞ ➡️</button>
+      <button id="touchJump" type="button" class="pad-btn pad-jump">⬆️ ZIPLA</button>
+      <button id="touchLaunch" type="button" class="pad-btn pad-launch">🚀 FIRLAT (<span id="launchCharges">0</span>)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Character Modal -->
+<div id="charModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="modal-title">🎭 Karakterler & Yetenekler</h3>
+      <button id="closeCharBtn" type="button" class="close-x">✕</button>
+    </div>
+    <div id="charGrid"></div>
+  </div>
+</div>
+
+<!-- Market Modal -->
+<div id="marketModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 class="modal-title">🛒 Kule Marketi</h3>
+        <div id="marketPoints" style="font-size:12px;color:#fcd34d;font-weight:800;">0 🪙</div>
+      </div>
+      <button id="closeMarketBtn" type="button" class="close-x">✕</button>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+      <button data-mkt-tab="all" type="button" class="btn act-btn act-sky">Tümü</button>
+      <button data-mkt-tab="chars" type="button" class="btn act-btn act-indigo">Karakter</button>
+      <button data-mkt-tab="skills" type="button" class="btn act-btn act-emerald">Yetenek</button>
+      <button data-mkt-tab="boosts" type="button" class="btn act-btn act-amber">Güçlendirme</button>
+      <button data-mkt-tab="vip" type="button" class="btn act-btn act-gold">VIP / Kalıcı</button>
+    </div>
+    <div id="marketList"></div>
+  </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div id="leaderModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="modal-title">🏆 Liderlik Tablosu</h3>
+      <button id="closeLeaderBtn" type="button" class="close-x">✕</button>
+    </div>
+    <div id="leaderList"></div>
+  </div>
+</div>
+
+<!-- Updates Modal -->
+<div id="updatesModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="modal-title">📋 Güncelleme Notları (v2.3)</h3>
+      <button id="closeUpdatesBtn" type="button" class="close-x">✕</button>
+    </div>
+    <div class="list-card" style="font-size:12px;line-height:1.55;color:#cbd5e1;">
+      <div>• <strong>Canlı Senkronizasyon:</strong> Puan, duyuru ve oda verileri 3 saniyede bir anlık güncellenir.</div>
+      <div>• <strong>Yetki Hiyerarşisi:</strong> Ana Admin herkese; alt yetkililer yalnızca kendilerine ve yetkisiz oyunculara müdahale edebilir.</div>
+      <div>• <strong>Akıllı Büyük Sayı Girişi:</strong> <code>11m</code>, <code>5 katrilyon</code>, <code>10 desilyon</code> gibi ifadeler desteklenir.</div>
+      <div>• <strong>Gerçek Roma Rakamları:</strong> Paşa rütbelerinde gerçek seviye Roma rakamı kullanılır (ör. 250 = <strong>CCL</strong>).</div>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Admin Modal -->
+<div id="contactModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="modal-title">✉️ Yönetime Bildirim Gönder</h3>
+      <button id="closeContactBtn" type="button" class="close-x">✕</button>
+    </div>
+    <input id="mailSubject" class="inp" type="text" placeholder="Konu (Örn: Hata Bildirimi, Öneri)" />
+    <textarea id="mailBody" class="inp" rows="4" placeholder="Mesajınızı yazın..."></textarea>
+    <button id="sendMailBtn" type="button" class="btn btn-sky" style="width:100%;">Gönder</button>
+  </div>
+</div>
+
+<!-- Password Modal -->
+<div id="passwordModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="modal-title">🔑 Şifre Değiştir</h3>
+      <button id="closePassBtn" type="button" class="close-x">✕</button>
+    </div>
+    <form id="passChangeForm">
+      <input id="oldPass" class="inp" type="password" placeholder="Mevcut şifreniz" />
+      <input id="newPass" class="inp" type="password" placeholder="Yeni şifre (en az 4 karakter)" />
+      <div id="passError" class="err-msg hidden"></div>
+      <button type="submit" class="btn btn-emerald" style="width:100%;">Şifreyi Güncelle</button>
+    </form>
+  </div>
+</div>
+
+<!-- Announcement Modal -->
+<div id="announceModal" class="modal-backdrop top-modal hidden">
+  <div class="modal-card" style="max-width:360px;text-align:center;">
+    <div style="font-size:32px;">📢</div>
+    <h3 style="margin:6px 0;color:#fcd34d;">Yönetici Duyurusu</h3>
+    <p id="announceText" style="font-size:13px;color:#e2e8f0;line-height:1.5;"></p>
+    <button id="closeAnnounceBtn" type="button" class="btn btn-sky" style="width:100%;margin-top:8px;">Tamam</button>
+  </div>
+</div>
+
+<!-- Admin Panel Modal -->
+<div id="adminModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="adminPanelTitle" class="modal-title">👑 Yönetim Paneli</h3>
+      <div style="display:flex;gap:5px;">
+        <button id="btnRefreshAdmin" type="button" class="btn act-btn act-sky">🔄</button>
+        <button id="closeAdminBtn" type="button" class="close-x">✕</button>
+      </div>
+    </div>
+
+    <div class="small-actions" style="margin-top:0;margin-bottom:10px;">
+      <button id="btnFilterOnline" type="button" class="btn act-btn act-green">🟢 Online (<span id="onlineCountBadge">0</span>)</button>
+      <button id="btnTogglePriceBox" type="button" class="btn act-btn act-amber">💲 Market Fiyatları</button>
+      <button id="btnToggleMaintBox" type="button" class="btn act-btn act-red">🔧 Bakım Modu</button>
+    </div>
+
+    <!-- Price Manager -->
+    <div id="priceManageBox" class="list-card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:12px;color:#fcd34d;">Market Fiyat Düzenleyici</strong>
+        <button id="btnResetPrices" type="button" class="btn act-btn act-red">Varsayılana Dön</button>
+      </div>
+      <div id="priceEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+
+    <!-- Maintenance Manager -->
+    <div id="maintManageBox" class="list-card hidden">
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Bakım Durumu: <span id="maintStateLabel">KAPALI</span></div>
+      <input id="maintReasonInput" class="inp" type="text" placeholder="Bakım sebebi..." style="margin-bottom:6px;" />
+      <input id="maintEndInput" class="inp" type="text" placeholder="Tahmini bitiş süresi..." style="margin-bottom:8px;" />
+      <div class="small-actions" style="margin-top:0;margin-bottom:8px;">
+        <button id="btnMaintOn" type="button" class="btn act-btn act-amber">🔒 Bakımı Aç</button>
+        <button id="btnEmergencyMaint" type="button" class="btn act-btn act-red">⚡ Acil Bakım</button>
+        <button id="btnMaintOff" type="button" class="btn act-btn act-green">🔓 Bakımı Kapat</button>
+      </div>
+      <div id="maintLogsList" style="font-size:10px;color:#94a3b8;max-height:90px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- Create User -->
+    <div id="adminCreateBox" class="list-card">
+      <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">➕ Yeni Hesap Oluştur</div>
+      <div style="display:flex;gap:6px;">
+        <input id="admNewUser" class="inp" type="text" placeholder="Kullanıcı adı" style="margin-bottom:0;" />
+        <input id="admNewPass" class="inp" type="password" placeholder="Şifre" style="margin-bottom:0;" />
+        <button id="btnAdmCreateUser" type="button" class="btn act-btn act-green" style="flex-shrink:0;">Ekle</button>
+      </div>
+    </div>
+
+    <!-- Broadcast / Event -->
+    <div id="adminEventBox" class="list-card">
+      <div style="font-size:12px;font-weight:800;color:#fcd34d;margin-bottom:6px;">📢 Duyuru & Çarpan Yayınla</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <input id="broadcastInput" class="inp" type="text" placeholder="Duyuru metni..." style="margin-bottom:0;" />
+        <select id="liveMultSelect" class="inp" style="width:82px;margin-bottom:0;">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="3">3x</option>
+          <option value="5">5x</option>
+          <option value="10">10x</option>
+        </select>
+      </div>
+      <button id="btnBroadcast" type="button" class="btn act-btn act-amber" style="width:100%;">Herkese Yayınla</button>
+    </div>
+
+    <!-- Inbox -->
+    <div id="adminInboxWrap" class="list-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:12px;color:#93c5fd;">📥 Gelen Bildirimler (<span id="inboxCount">0</span>)</strong>
+        <button id="btnClearInbox" type="button" class="btn act-btn act-red">Temizle</button>
+      </div>
+      <div id="adminInboxList" style="display:flex;flex-direction:column;gap:5px;max-height:110px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- User List -->
+    <div id="adminUserList"></div>
+  </div>
+</div>
+
+<!-- Custom Role Top Modal -->
+<div id="customRoleModal" class="modal-backdrop top-modal hidden">
+  <div class="modal-card" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 class="modal-title">🛡️ Özel Yetki: <span id="roleTargetName" style="color:#7dd3fc;"></span></h3>
+      <button id="closeRoleModalBtn" type="button" class="close-x">✕</button>
+    </div>
+    <input id="customRoleTitleInput" class="inp" type="text" placeholder="Unvan (Örn: Moderatör, Etkinlik Sorumlusu)" />
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;margin-bottom:12px;">
+      <label><input id="permInbox" type="checkbox" /> Bildirim kutusunu gör/temizle</label>
+      <label><input id="permEvent" type="checkbox" /> Duyuru ve çarpan yayınla</label>
+      <label><input id="permPoints" type="checkbox" /> Puan ekle / sıfırla</label>
+      <label><input id="permLevel" type="checkbox" /> Seviye ayarla / sıfırla</label>
+      <label><input id="permGold" type="checkbox" /> GOLD üyelik ver/al</label>
+      <label><input id="permBanDelete" type="checkbox" /> Şifre değiştir / Banla / Sil</label>
+      <label><input id="permMaint" type="checkbox" /> Bakım modunu yönet</label>
+      <label><input id="permCreateUser" type="checkbox" /> Yeni hesap oluştur</label>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="btnSaveCustomRole" type="button" class="btn btn-emerald" style="flex:1;">Kaydet</button>
+      <button id="btnClearCustomRole" type="button" class="btn btn-rose">Yetkiyi Kaldır</button>
+    </div>
+  </div>
+</div>
+
+<!-- Multiplayer Lobby & Room Modal -->
+<div id="mpModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="modal-title">⚔️ Çok Oyunculu Arena</h3>
+      <button id="closeMpBtn" type="button" class="close-x">✕</button>
+    </div>
+
+    <div id="mpLobbyView">
+      <div class="list-card">
+        <div style="font-size:12px;font-weight:800;color:#34d399;margin-bottom:6px;">➕ Yeni Oda Kur</div>
+        <div style="display:flex;gap:6px;">
+          <input id="mpCreatePass" class="inp" type="text" placeholder="Oda şifresi (opsiyonel)" style="margin-bottom:0;" />
+          <button id="btnCreateRoom" type="button" class="btn btn-emerald" style="flex-shrink:0;">Oda Kur</button>
+        </div>
+      </div>
+
+      <div class="list-card">
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🔑 Kod ile Odaya Katıl</div>
+        <div style="display:flex;gap:6px;">
+          <input id="mpJoinId" class="inp" type="text" placeholder="4 haneli oda kodu" style="margin-bottom:0;" />
+          <input id="mpJoinPass" class="inp" type="text" placeholder="Şifre" style="margin-bottom:0;" />
+          <button id="btnJoinRoomById" type="button" class="btn btn-sky" style="flex-shrink:0;">Katıl</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:12px;color:#e2e8f0;">Açık Odalar</strong>
+        <button id="btnRefreshRooms" type="button" class="btn act-btn act-sky">🔄 Yenile</button>
+      </div>
+      <div id="mpRoomList"></div>
+    </div>
+
+    <div id="mpRoomView" class="hidden">
+      <div class="list-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div>
+            <strong style="font-size:14px;color:#7dd3fc;">Oda #<span id="roomCodeDisplay"></span></strong>
+            <span id="roomLockBadge" style="font-size:11px;color:#94a3b8;"></span>
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;">
+            Kurucu: <strong id="roomHostDisplay"></strong> • Oyuncu: <strong id="roomPlayerCount">1/8</strong>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Renk Seç:</div>
+          <div id="mpColorPicker" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <div class="teams-grid">
+        <div class="team-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:11px;color:#38bdf8;">🔵 A Takımı</strong>
+            <button id="btnJoinTeamA" type="button" class="btn act-btn act-sky">Geç</button>
+          </div>
+          <div id="teamAList"></div>
+        </div>
+        <div class="team-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:11px;color:#f43f5e;">🔴 B Takımı</strong>
+            <button id="btnJoinTeamB" type="button" class="btn act-btn act-red">Geç</button>
+          </div>
+          <div id="teamBList"></div>
+        </div>
+      </div>
+
+      <div id="mpStatusNote" style="font-size:11px;color:#fcd34d;text-align:center;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnMpReady" type="button" class="btn btn-emerald" style="flex:1;">✅ Hazırım</button>
+        <button id="btnMpStart" type="button" class="btn btn-amber hidden" style="flex:1;">🚀 Yarışmayı Başlat</button>
+        <button id="btnLeaveRoom" type="button" class="btn btn-rose">Ayrıl</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // --- Firebase Config ---
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDsebY3TCqPmGkhaRPWxl_tOuDgQJpHKko",
+    authDomain: "buz-kulesi.firebaseapp.com",
+    projectId: "buz-kulesi",
+    storageBucket: "buz-kulesi.firebasestorage.app",
+    messagingSenderId: "529914442395",
+    appId: "1:529914442395:web:f449cda41e1af248a14c3e"
+  };
+  const CLOUD_ENABLED = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("PLACEHOLDER") && FIREBASE_CONFIG.projectId);
+  const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+
+  const DB_KEY = 'buz_kulesi_users_v2_3';
+  const SESSION_KEY = 'buz_kulesi_session_v2_3';
+  const LOLLIPOP_SECONDS = 5;
+  const LOLLIPOP_COLORS = ['#ff6b8b', '#ffd166', '#4ecdc4', '#a78bfa', '#60a5fa'];
+
+  let memoryUsers = null;
+  let customPrices = {};
+  try { const cp = localStorage.getItem('buz_kulesi_prices_v1'); if (cp) customPrices = JSON.parse(cp) || {}; } catch {}
+
+  let maintenanceState = {
+    active: false,
+    reason: 'Sistem bakımı yapılmaktadır.',
+    endTime: 'Belirtilmedi',
+    logs: []
+  };
+
+  // --- Büyük Sayı Formatlama & Akıllı Ayrıştırıcı (Desilyon / 10^33 Destekli) ---
+  const SCALE_UNITS = [
+    { val: 1e33, suffix: 'Dc', name: 'Desilyon' },
+    { val: 1e30, suffix: 'No', name: 'Nonilyon' },
+    { val: 1e27, suffix: 'Oc', name: 'Oktilyon' },
+    { val: 1e24, suffix: 'Sp', name: 'Septilyon' },
+    { val: 1e21, suffix: 'Sx', name: 'Sekstilyon' },
+    { val: 1e18, suffix: 'Qi', name: 'Kentilyon' },
+    { val: 1e15, suffix: 'Qa', name: 'Katrilyon' },
+    { val: 1e12, suffix: 'T',  name: 'Trilyon' },
+    { val: 1e9,  suffix: 'B',  name: 'Milyar' },
+    { val: 1e6,  suffix: 'M',  name: 'Milyon' },
+    { val: 1e3,  suffix: 'K',  name: 'Bin' }
+  ];
+
+  function formatBigNumber(num) {
+    const n = Number(num) || 0;
+    const abs = Math.abs(n);
+    if (abs < 1000) return Math.floor(n).toLocaleString('tr-TR');
+    for (const u of SCALE_UNITS) {
+      if (abs >= u.val) {
+        const scaled = n / u.val;
+        const formatted = scaled >= 100 ? Math.floor(scaled).toString() : scaled.toFixed(2).replace(/\.?0+$/, '');
+        return `${formatted}${u.suffix}`;
+      }
+    }
+    return Math.floor(n).toLocaleString('tr-TR');
+  }
+
+  function parseBigNumberInput(rawStr) {
+    if (typeof rawStr === 'number') return Number.isFinite(rawStr) ? rawStr : NaN;
+    if (!rawStr) return NaN;
+    let s = String(rawStr).trim().toLowerCase().replace(/\s+/g, ' ');
+    // Virgülü ondalık noktaya çevir (ör: 1,5m -> 1.5m)
+    s = s.replace(',', '.');
+
+    const tokenMap = {
+      'k': 1e3, 'bin': 1e3,
+      'm': 1e6, 'mil': 1e6, 'milyon': 1e6,
+      'b': 1e9, 'mr': 1e9, 'milyar': 1e9,
+      't': 1e12, 'tr': 1e12, 'trilyon': 1e12,
+      'qa': 1e15, 'katrilyon': 1e15,
+      'qi': 1e18, 'kentilyon': 1e18,
+      'sx': 1e21, 'sekstilyon': 1e21,
+      'sp': 1e24, 'septilyon': 1e24,
+      'oc': 1e27, 'oktilyon': 1e27,
+      'no': 1e30, 'nonilyon': 1e30,
+      'dc': 1e33, 'desilyon': 1e33
+    };
+
+    const match = s.match(/^([+-]?\d+(?:\.\d+)?)\s*([a-zığüşöç]*)$/);
+    if (!match) {
+      const plain = Number(s.replace(/\./g, ''));
+      return Number.isFinite(plain) ? plain : NaN;
+    }
+    const base = parseFloat(match[1]);
+    if (!Number.isFinite(base)) return NaN;
+    const suffix = match[2];
+    if (!suffix) return base;
+    if (Object.prototype.hasOwnProperty.call(tokenMap, suffix)) {
+      return base * tokenMap[suffix];
+    }
+    return NaN;
+  }
+
+  // --- Gerçek Roma Rakamı Çevirici (250 -> CCL) ---
+  function toRoman(num) {
+    let n = Math.max(1, Math.min(3999, Math.floor(Number(num) || 1)));
+    const table = [
+      [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
+      [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+      [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+    ];
+    let out = '';
+    for (const [val, sym] of table) {
+      while (n >= val) {
+        out += sym;
+        n -= val;
+      }
+    }
+    return out;
+  }
+
+  // --- Sound Effects (Web Audio) ---
+  const sfx = {
+    ctx: null, muted: false,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    },
+    play(type) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        if (type === 'jump') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(560, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'coin') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(880, now); osc.frequency.setValueAtTime(1175, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'combo') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'launch' || type === 'skill') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.28);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (type === 'hammer') {
+          osc.type = 'square'; osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'gameover') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(95, now + 0.35);
+          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
+        }
+      } catch {}
+    }
+  };
+
+  // --- Characters & Skills ---
+  const CHARACTERS = {
+    default: {
+      id: 'default', name: 'Standart Kuleci', emoji: '🧊', color: '#38bdf8', free: true,
+      specialty: 'Dengeli başlangıç karakteri',
+      skill1: { id: 'def_s1', name: 'Yetenek 1', cd: 0, desc: 'Karakter alınca açılır' },
+      skill2: { id: 'def_s2', name: 'Yetenek 2', cd: 0, desc: 'Karakter alınca açılır' },
+      passive: { id: 'def_p', name: 'Pasif Yok' }
+    },
+    pikachu: {
+      id: 'pikachu', name: 'Pikaçu', emoji: '⚡', color: '#facc15', free: false,
+      specialty: 'Yıldırım & Elektrik Kalkanı',
+      skill1: { id: 'pika_s1', name: '⚡ Yıldırım', cd: 7, desc: 'Rakipleri 5 sn sersemletir ve yukarı sıçratır' },
+      skill2: { id: 'pika_s2', name: '🛡️ Elektrik Kalkanı', cd: 8, desc: '3 sn boyunca saldırıları engeller' },
+      passive: { id: 'pika_p', name: 'Çift Zıplama (Havada 1 ekstra zıplama)' }
+    },
+    gorilla: {
+      id: 'gorilla', name: 'Goril', emoji: '🦍', color: '#fb923c', free: false,
+      specialty: 'Dev Yumruk & Demir Deri',
+      skill1: { id: 'gor_s1', name: '👊 Dev Yumruk', cd: 7, desc: 'Yakındaki 3 hareketli engeli parçalar' },
+      skill2: { id: 'gor_s2', name: '🛡️ Demir Deri', cd: 9, desc: '5 sn boyunca taşları büyütür ve etkilerden korur' },
+      passive: { id: 'gor_p', name: 'Güçlü Zıplama (+%20 zıplama gücü)' }
+    },
+    rabbit: {
+      id: 'rabbit', name: 'Tavşan', emoji: '🐇', color: '#f472b6', free: false,
+      specialty: 'Süper Hız & Havada Yön Değiştirme',
+      skill1: { id: 'rab_s1', name: '💨 Süper Hız', cd: 6, desc: '4 sn boyunca yatay hızı %65 artırır' },
+      skill2: { id: 'rab_s2', name: '🔄 Yön Değiştir', cd: 6, desc: 'Havada aniden ters yöne fırlar' },
+      passive: { id: 'rab_p', name: 'Çeviklik (Zıplamada yatay ivme +28%)' }
+    },
+    dragon: {
+      id: 'dragon', name: 'Ejderha', emoji: '🐉', color: '#f43f5e', free: false,
+      specialty: 'Alev Topu & Ateş Patlaması',
+      skill1: { id: 'drg_s1', name: '🔥 Alev Topu', cd: 7, desc: 'Yakındaki 4 engeli yok eder ve yükselir' },
+      skill2: { id: 'drg_s2', name: '💥 Ateş Patlaması', cd: 10, desc: '10 engeli temizler ve dev patlama sıçrayışı yapar' },
+      passive: { id: 'drg_p', name: 'Ejderha Bereketi (+%50 puan, +%15 zıplama)' }
+    }
+  };
+
+  // --- Market Items ---
+  const MARKET_ITEMS = [
+    { id: 'char_pikachu', cat: 'chars', type: 'char', charId: 'pikachu', name: 'Pikaçu Karakteri', emoji: '⚡', price: 2500, desc: 'Pikaçu karakterini açar.' },
+    { id: 'char_gorilla', cat: 'chars', type: 'char', charId: 'gorilla', name: 'Goril Karakteri', emoji: '🦍', price: 3500, desc: 'Goril karakterini açar.' },
+    { id: 'char_rabbit', cat: 'chars', type: 'char', charId: 'rabbit', name: 'Tavşan Karakteri', emoji: '🐇', price: 3000, desc: 'Tavşan karakterini açar.' },
+    { id: 'char_dragon', cat: 'chars', type: 'char', charId: 'dragon', name: 'Ejderha Karakteri', emoji: '🐉', price: 6000, desc: 'Ejderha karakterini açar.' },
+
+    { id: 'sk_pika_1', cat: 'skills', type: 'skill', reqChar: 'pikachu', skillKey: 'pika_s1', name: 'Pikaçu: Yıldırım', emoji: '⚡', price: 1500, desc: 'Yetenek 1 kilidini açar.' },
+    { id: 'sk_pika_2', cat: 'skills', type: 'skill', reqChar: 'pikachu', skillKey: 'pika_s2', name: 'Pikaçu: Elektrik Kalkanı', emoji: '🛡️', price: 1800, desc: 'Yetenek 2 kilidini açar.' },
+    { id: 'sk_pika_p', cat: 'skills', type: 'skill', reqChar: 'pikachu', skillKey: 'pika_p', name: 'Pikaçu: Çift Zıplama', emoji: '✨', price: 2000, desc: 'Pasif yeteneği açar.' },
+
+    { id: 'sk_gor_1', cat: 'skills', type: 'skill', reqChar: 'gorilla', skillKey: 'gor_s1', name: 'Goril: Dev Yumruk', emoji: '👊', price: 1800, desc: 'Yetenek 1 kilidini açar.' },
+    { id: 'sk_gor_2', cat: 'skills', type: 'skill', reqChar: 'gorilla', skillKey: 'gor_s2', name: 'Goril: Demir Deri', emoji: '🛡️', price: 2000, desc: 'Yetenek 2 kilidini açar.' },
+    { id: 'sk_gor_p', cat: 'skills', type: 'skill', reqChar: 'gorilla', skillKey: 'gor_p', name: 'Goril: Güçlü Zıplama', emoji: '💪', price: 2200, desc: 'Pasif yeteneği açar.' },
+
+    { id: 'sk_rab_1', cat: 'skills', type: 'skill', reqChar: 'rabbit', skillKey: 'rab_s1', name: 'Tavşan: Süper Hız', emoji: '💨', price: 1600, desc: 'Yetenek 1 kilidini açar.' },
+    { id: 'sk_rab_2', cat: 'skills', type: 'skill', reqChar: 'rabbit', skillKey: 'rab_s2', name: 'Tavşan: Yön Değiştir', emoji: '🔄', price: 1900, desc: 'Yetenek 2 kilidini açar.' },
+    { id: 'sk_rab_p', cat: 'skills', type: 'skill', reqChar: 'rabbit', skillKey: 'rab_p', name: 'Tavşan: Çeviklik', emoji: '🐇', price: 2100, desc: 'Pasif yeteneği açar.' },
+
+    { id: 'sk_drg_1', cat: 'skills', type: 'skill', reqChar: 'dragon', skillKey: 'drg_s1', name: 'Ejderha: Alev Topu', emoji: '🔥', price: 2500, desc: 'Yetenek 1 kilidini açar.' },
+    { id: 'sk_drg_2', cat: 'skills', type: 'skill', reqChar: 'dragon', skillKey: 'drg_s2', name: 'Ejderha: Ateş Patlaması', emoji: '💥', price: 3200, desc: 'Yetenek 2 kilidini açar.' },
+    { id: 'sk_drg_p', cat: 'skills', type: 'skill', reqChar: 'dragon', skillKey: 'drg_p', name: 'Ejderha: Bereket', emoji: '👑', price: 3500, desc: 'Pasif yeteneği açar.' },
+
+    { id: 'autoJump10', cat: 'boosts', type: 'consumable', charges: 10, name: 'Otomatik Zıplama (10x)', emoji: '🤖', price: 650, desc: '10 taş temasında otomatik zıplar.' },
+    { id: 'powerLollipop', cat: 'boosts', type: 'consumable', name: 'Güç Lolipopu', emoji: '🍭', price: 850, desc: '5 sn boyunca duvardan duvara yıldız saçarak uçar.' },
+    { id: 'bigStone', cat: 'boosts', type: 'consumable', name: 'Taş Büyütme (15sn)', emoji: '🪨', price: 750, desc: '15 sn boyunca tüm taşları %65 büyütür.' },
+    { id: 'revive', cat: 'boosts', type: 'consumable', name: 'Canlanma Hakkı', emoji: '💖', price: 900, desc: 'Düştüğün yerde kaldığın kattan devam et.' },
+    { id: 'hammer', cat: 'boosts', type: 'consumable', name: 'Çekiç (Çoklu Oyuncu)', emoji: '🔨', price: 700, desc: 'Çoklu maçta rakiplerin önündeki taşları kırar.' },
+    { id: 'superLaunch', cat: 'boosts', type: 'consumable', charges: 1, name: 'Süper Fırlatma (+55 Kat)', emoji: '🚀', price: 1200, desc: 'Tek seferlik yüksek fırlatma.' },
+    { id: 'megaLaunch', cat: 'boosts', type: 'consumable', charges: 1, name: 'Mega Fırlatma (+85 Kat)', emoji: '🔥', price: 2200, desc: 'Tek seferlik devasa fırlatma.' },
+
+    { id: 'superJump', cat: 'vip', type: 'permanent', name: 'Süper Yay (+%22 Zıplama)', emoji: '🦘', price: 2000, desc: 'Kalıcı zıplama gücü artışı.' },
+    { id: 'megaJump', cat: 'vip', type: 'permanent', name: 'Mega Yay (+%45 Zıplama)', emoji: '⚡', price: 4500, desc: 'Kalıcı yüksek zıplama gücü.' },
+    { id: 'goldMember', cat: 'vip', type: 'special', name: 'GOLD ÜYELİK (10x Puan + Sınırsız)', emoji: '👑', price: 12000, desc: '10x puan ve tüm tüketilebilir haklarda sınırsız kullanım.' }
+  ];
+
+  let currentMarketTab = 'all';
+  function getItemPrice(item) {
+    if (customPrices && Object.prototype.hasOwnProperty.call(customPrices, item.id)) {
+      const val = Number(customPrices[item.id]);
+      if (Number.isFinite(val) && val >= 0) return val;
+    }
+    return item.price;
+  }
+
+  // --- 1000 Kat Taş Sistemi ---
+  const TIER_DEFS = [
+    { name: 'Temel Element', color: '#38bdf8', hp: 1.0,  effects: ['none', 'ice', 'spark'] },
+    { name: 'Fizik & Savunma', color: '#94a3b8', hp: 1.4,  effects: ['iron', 'golem', 'shield'] },
+    { name: 'Kristal & Mücevher', color: '#22d3ee', hp: 1.8,  effects: ['prism', 'frost', 'spark'] },
+    { name: 'Doğa & Bataklık', color: '#34d399', hp: 2.2,  effects: ['wind', 'vines', 'swamp'] },
+    { name: 'Gölge & Lanet', color: '#a78bfa', hp: 2.7,  effects: ['shadow', 'curse', 'blink'] },
+    { name: 'Işık & Kutsal', color: '#fde047', hp: 3.2,  effects: ['light', 'feather', 'holy'] },
+    { name: 'Zaman & Uzay', color: '#60a5fa', hp: 3.7,  effects: ['slow_tp', 'warp', 'chrono'] },
+    { name: 'Kozmik & Galaksi', color: '#c084fc', hp: 4.2,  effects: ['meteor', 'gravity', 'nebula'] },
+    { name: 'Kadim & Mitolojik', color: '#fb923c', hp: 4.7,  effects: ['titan', 'relic', 'myth'] },
+    { name: 'Mutlak & Kaos', color: '#f43f5e', hp: 5.0,  effects: ['chaos', 'bomb', 'teleport'] }
+  ];
+
+  function getStoneSpec(floorNum) {
+    if (floorNum <= 0) return { chapter: 1, name: 'Standart Taş', color: '#38bdf8', hpMult: 1.0, effect: 'none' };
+    const clamped = Math.min(1000, floorNum);
+    const tierIdx = Math.min(9, Math.floor((clamped - 1) / 100));
+    const tier = TIER_DEFS[tierIdx];
+    const mod100 = ((clamped - 1) % 100) + 1;
+    let suffix = '';
+    if (mod100 === 100) suffix = ' (Hibrit Taş IV)';
+    else if (mod100 === 80) suffix = ' (Hibrit Taş III)';
+    else if (mod100 === 60) suffix = ' (Hibrit Taş II)';
+    else if (mod100 === 40) suffix = ' (Hibrit Taş I)';
+    const eff = tier.effects[clamped % tier.effects.length];
+    return {
+      chapter: tierIdx + 1,
+      name: `${tier.name} Taşı${suffix}`,
+      color: tier.color,
+      hpMult: tier.hp,
+      effect: eff
+    };
+  }
+
+  // --- Seviye & Gerçek Roma Rakamlı Rütbe ---
+  function getUserEffectiveLevel(u) {
+    if (!u) return 1;
+    const expLv = Math.floor((u.exp || 0) / 1500) + 1;
+    const manLv = u.manualLevel || 1;
+    return Math.max(1, Math.min(250, Math.max(expLv, manLv)));
+  }
+
+  function getRankTitle(u) {
+    const lv = getUserEffectiveLevel(u);
+    if (lv <= 50) return `Asker ${toRoman(lv)}`;
+    if (lv <= 100) return `Komando ${toRoman(lv)}`;
+    return `Paşa ${toRoman(lv)}`;
+  }
+
+  // --- Yetki Kontrolü & Hiyerarşi ---
+  function isMainAdminUser(u) {
+    if (!u) return false;
+    return u.isMainAdmin === true || (typeof u.username === 'string' && u.username.toLowerCase() === 'admin');
+  }
+
+  function hasCustomStaffRole(u) {
+    if (!u || isMainAdminUser(u)) return false;
+    const cp = u.customPerms || {};
+    return Boolean(
+      u.canMaint || u.customRoleTitle ||
+      cp.inbox || cp.event || cp.points || cp.level || cp.gold || cp.banDelete || cp.maint || cp.createUser
+    );
+  }
+
+  function getPermissions(u) {
+    if (!u) return { isMain: false, isStaff: false };
+    if (isMainAdminUser(u)) {
+      return {
+        isMain: true, isStaff: true,
+        canInbox: true, canEvent: true, canPoints: true, canLevel: true,
+        canGold: true, canBanDelete: true, canRole: true, canMaint: true,
+        canPrices: true, canCreateUser: true, canRename: true
+      };
+    }
+    const cp = u.customPerms || {};
+    const canMaint = Boolean(cp.maint || u.canMaint);
+    const isStaff = Boolean(
+      canMaint || u.customRoleTitle ||
+      cp.inbox || cp.event || cp.points || cp.level || cp.gold || cp.banDelete || cp.createUser
+    );
+    return {
+      isMain: false, isStaff,
+      canInbox: Boolean(cp.inbox),
+      canEvent: Boolean(cp.event),
+      canPoints: Boolean(cp.points),
+      canLevel: Boolean(cp.level),
+      canGold: Boolean(cp.gold),
+      canBanDelete: Boolean(cp.banDelete),
+      canRole: false,
+      canMaint,
+      canPrices: false,
+      canCreateUser: Boolean(cp.createUser),
+      canRename: false
+    };
+  }
+
+  function ensureUserDefaults(list) {
+    if (!Array.isArray(list)) return [];
+    let nextNo = 1;
+    list.forEach(u => {
+      if (isMainAdminUser(u)) {
+        u.isMainAdmin = true;
+        u.memberNo = 0;
+      } else if (!u.memberNo || u.memberNo < 1) {
+        while (list.some(other => other !== u && other.memberNo === nextNo)) nextNo++;
+        u.memberNo = nextNo++;
+      }
+      if (!u.upgrades) u.upgrades = { superJump: false, megaJump: false };
+      if (!u.launches) u.launches = { super: 0, mega: 0 };
+      if (!Array.isArray(u.ownedChars)) u.ownedChars = ['default'];
+      if (!u.ownedChars.includes('default')) u.ownedChars.unshift('default');
+      if (!Array.isArray(u.ownedSkills)) u.ownedSkills = [];
+      if (!u.selectedChar) u.selectedChar = 'default';
+      if (typeof u.autoJumps !== 'number') u.autoJumps = 0;
+      if (typeof u.lollipops !== 'number') u.lollipops = 0;
+      if (typeof u.revives !== 'number') u.revives = 0;
+      if (typeof u.bigStones !== 'number') u.bigStones = 0;
+      if (typeof u.hammers !== 'number') u.hammers = 0;
+      if (typeof u.points !== 'number' || !Number.isFinite(u.points)) u.points = 0;
+      if (typeof u.exp !== 'number' || !Number.isFinite(u.exp)) u.exp = 0;
+      if (typeof u.bestFloor !== 'number') u.bestFloor = 0;
+      if (!u.customPerms) u.customPerms = {};
+      if (typeof u.customRoleTitle !== 'string') u.customRoleTitle = '';
+      if (typeof u.maintBypass !== 'boolean') u.maintBypass = false;
+    });
+    return list;
+  }
+
+  function defaultSeed() {
+    return ensureUserDefaults([
+      {
+        username: 'admin', pass: '1234', isMainAdmin: true, memberNo: 0,
+        banned: false, isGold: true, canMaint: true, maintBypass: true,
+        selectedChar: 'dragon',
+        ownedChars: ['default', 'pikachu', 'gorilla', 'rabbit', 'dragon'],
+        ownedSkills: ['pika_s1', 'pika_s2', 'pika_p', 'gor_s1', 'gor_s2', 'gor_p', 'rab_s1', 'rab_s2', 'rab_p', 'drg_s1', 'drg_s2', 'drg_p'],
+        points: 1000000000, exp: 375000, bestFloor: 250, online: false, lastSeen: 0,
+        upgrades: { superJump: true, megaJump: true }, launches: { super: 99, mega: 99 },
+        autoJumps: 99, lollipops: 99, revives: 99, bigStones: 99, hammers: 99
+      },
+      {
+        username: 'oyuncu1', pass: '1234', isMainAdmin: false, memberNo: 1,
+        banned: false, isGold: false, canMaint: false, maintBypass: false,
+        selectedChar: 'default', ownedChars: ['default'], ownedSkills: [],
+        points: 12500, exp: 4200, bestFloor: 48, online: false, lastSeen: 0,
+        upgrades: { superJump: true, megaJump: false }, launches: { super: 1, mega: 0 },
+        autoJumps: 0, lollipops: 1, revives: 0, bigStones: 0, hammers: 1
+      }
+    ]);
+  }
+
+  function loadUsers() {
+    if (memoryUsers) return memoryUsers;
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        const list = JSON.parse(raw);
+        if (Array.isArray(list)) {
+          memoryUsers = ensureUserDefaults(list);
+          return memoryUsers;
+        }
+      }
+    } catch {}
+    const seed = defaultSeed();
+    memoryUsers = seed;
+    saveUsers(seed);
+    return seed;
+  }
+
+  let adminMessages = [];
+  let livePointsMult = 1;
+  let lastSeenAnnounceId = '';
+  let latestAnnounceText = '';
+  try { lastSeenAnnounceId = localStorage.getItem('buz_kulesi_last_ann') || ''; } catch {}
+  try { const r = localStorage.getItem('buz_kulesi_msgs_v1'); if (r) adminMessages = JSON.parse(r) || []; } catch {}
+  try { const m = localStorage.getItem('buz_kulesi_maint_v1'); if (m) maintenanceState = { ...maintenanceState, ...JSON.parse(m) }; } catch {}
+
+  async function saveSingleUserToCloud(u) {
+    if (!CLOUD_ENABLED || !u || !u.username) return;
+    u.updatedAt = Date.now();
+    const docId = encodeURIComponent(u.username.toLowerCase());
+    try {
+      const res = await fetch(`${FS_BASE}/buz_kulesi_users/${docId}?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(u) } } })
+      });
+      const st = document.getElementById('cloudStatusText');
+      if (st) st.textContent = res.ok ? 'Bulut: Canlı Aktif ✓' : `Bulut Hatası (${res.status})`;
+      const cb = document.getElementById('hudCloudBadge');
+      if (cb) {
+        const multShow = (currentUser?.isGold ? 10 : 1) * livePointsMult;
+        cb.textContent = res.ok ? `☁️ ${multShow}x` : `⚠️ ${res.status}`;
+        cb.style.color = res.ok ? '#34d399' : '#fda4af';
+      }
+    } catch {}
+  }
+
+  async function deleteUserFromCloud(username) {
+    if (!CLOUD_ENABLED || !username) return;
+    const docId = encodeURIComponent(username.toLowerCase());
+    try { await fetch(`${FS_BASE}/buz_kulesi_users/${docId}?key=${FIREBASE_CONFIG.apiKey}`, { method: 'DELETE' }); } catch {}
+  }
+
+  async function saveUsers(list, changedUser = null) {
+    ensureUserDefaults(list);
+    memoryUsers = list;
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(list));
+      localStorage.setItem('buz_kulesi_msgs_v1', JSON.stringify(adminMessages));
+    } catch {}
+    if (!CLOUD_ENABLED) return;
+    if (changedUser) await saveSingleUserToCloud(changedUser);
+    else if (currentUser) await saveSingleUserToCloud(currentUser);
+  }
+
+  async function saveCustomPricesToCloud() {
+    try { localStorage.setItem('buz_kulesi_prices_v1', JSON.stringify(customPrices)); } catch {}
+    if (!CLOUD_ENABLED) return;
+    try {
+      await fetch(`${FS_BASE}/buz_kulesi_meta/prices?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(customPrices) } } })
+      });
+    } catch {}
+  }
+
+  async function saveMaintenanceState(logEntry = '') {
+    if (logEntry) {
+      const stamp = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      maintenanceState.logs.unshift(`[${stamp}] ${logEntry}`);
+      if (maintenanceState.logs.length > 25) maintenanceState.logs.length = 25;
+    }
+    try { localStorage.setItem('buz_kulesi_maint_v1', JSON.stringify(maintenanceState)); } catch {}
+    if (!CLOUD_ENABLED) return;
+    try {
+      await fetch(`${FS_BASE}/buz_kulesi_meta/maintenance?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(maintenanceState) } } })
+      });
+    } catch {}
+  }
+
+  async function saveMessageToCloud(msg) {
+    try { localStorage.setItem('buz_kulesi_msgs_v1', JSON.stringify(adminMessages)); } catch {}
+    if (!CLOUD_ENABLED) return;
+    try {
+      await fetch(`${FS_BASE}/buz_kulesi_msgs/${msg.id}?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(msg) } } })
+      });
+    } catch {}
+  }
+
+  function showAnnouncementIfNew(forceAfterGame = false) {
+    if (!latestAnnounceText || !currentUser) return;
+    const annId = document.body.dataset.latestAnnId || '';
+    if (!forceAfterGame && annId === lastSeenAnnounceId) return;
+    if (forceAfterGame && annId === (document.body.dataset.postGameAnnShown || '')) return;
+    if (!forceAfterGame) {
+      lastSeenAnnounceId = annId;
+      try { localStorage.setItem('buz_kulesi_last_ann', annId); } catch {}
+    } else {
+      document.body.dataset.postGameAnnShown = annId;
+    }
+    document.getElementById('announceText').textContent = `${latestAnnounceText} (Aktif Etkinlik Çarpanı: ${livePointsMult}x)`;
+    document.getElementById('announceModal').classList.remove('hidden');
+  }
+
+  function enforceMaintenanceCheck() {
+    const screen = document.getElementById('maintenanceScreen');
+    if (!maintenanceState.active) {
+      screen.classList.add('hidden');
+      return false;
+    }
+    if (currentUser && (isMainAdminUser(currentUser) || currentUser.maintBypass || getPermissions(currentUser).canMaint)) {
+      screen.classList.add('hidden');
+      return false;
+    }
+    if (currentUser) {
+      if (game.running) {
+        currentUser.points += Math.floor(game.earnedPoints);
+        currentUser.exp = (currentUser.exp || 0) + Math.floor(game.earnedPoints);
+        if (game.floor > currentUser.bestFloor) currentUser.bestFloor = game.floor;
+        game.running = false;
+      }
+      currentUser.online = false;
+      saveUsers(users, currentUser);
+      currentUser = null;
+      setSessionUsername(null);
+      appView.classList.add('hidden');
+      authView.classList.remove('hidden');
+    }
+    document.getElementById('maintReasonDisplay').textContent = maintenanceState.reason || 'Sistem bakımı yapılmaktadır.';
+    document.getElementById('maintEndDisplay').textContent = maintenanceState.endTime || 'Belirtilmedi';
+    screen.classList.remove('hidden');
+    return true;
+  }
+
+  let syncBusyAt = 0;
+  async function syncFromCloudIfEnabled(includeMessages = false, force = false) {
+    if (!CLOUD_ENABLED) return;
+    if (!force && syncBusyAt && (Date.now() - syncBusyAt < 4000)) return;
+    syncBusyAt = Date.now();
+    try {
+      const [maintRes, priceRes, res, aRes] = await Promise.all([
+        fetch(`${FS_BASE}/buz_kulesi_meta/maintenance?key=${FIREBASE_CONFIG.apiKey}`).catch(() => null),
+        fetch(`${FS_BASE}/buz_kulesi_meta/prices?key=${FIREBASE_CONFIG.apiKey}`).catch(() => null),
+        fetch(`${FS_BASE}/buz_kulesi_users?pageSize=200&key=${FIREBASE_CONFIG.apiKey}&_t=${Date.now()}`, { cache: 'no-store' }).catch(() => null),
+        fetch(`${FS_BASE}/buz_kulesi_meta/config?key=${FIREBASE_CONFIG.apiKey}`).catch(() => null)
+      ]);
+
+      if (maintRes && maintRes.ok) {
+        const mData = await maintRes.json();
+        const rawM = mData?.fields?.payload?.stringValue;
+        if (rawM) { try { maintenanceState = { ...maintenanceState, ...JSON.parse(rawM) }; } catch {} }
+      }
+      if (enforceMaintenanceCheck()) return;
+
+      if (priceRes && priceRes.ok) {
+        const pData = await priceRes.json();
+        const rawP = pData?.fields?.payload?.stringValue;
+        if (rawP) {
+          try {
+            customPrices = JSON.parse(rawP) || {};
+            localStorage.setItem('buz_kulesi_prices_v1', JSON.stringify(customPrices));
+          } catch {}
+        }
+      }
+
+      const st = document.getElementById('cloudStatusText');
+      const cb = document.getElementById('hudCloudBadge');
+      if (!res || !res.ok) {
+        if (st) st.textContent = `Bulut Hatası (${res?.status || 'Ağ'})`;
+        if (cb) { cb.textContent = `⚠️ ${res?.status || '!'}`; cb.style.color = '#fda4af'; }
+        return;
+      }
+      if (st) st.textContent = 'Bulut: Canlı Aktif ✓';
+      if (cb) {
+        const multShow = (currentUser?.isGold ? 10 : 1) * livePointsMult;
+        cb.textContent = `☁️ ${multShow}x`;
+        cb.style.color = '#34d399';
+      }
+      const data = await res.json();
+      const docs = data.documents || [];
+      if (docs.length === 0) {
+        for (const u of users) await saveSingleUserToCloud(u);
+      } else {
+        const cloudList = [];
+        for (const d of docs) {
+          const raw = d?.fields?.payload?.stringValue;
+          if (raw) { try { cloudList.push(JSON.parse(raw)); } catch {} }
+        }
+        if (cloudList.length > 0) {
+          if (!cloudList.some(u => isMainAdminUser(u))) {
+            const legacyAdm = cloudList.find(u => u.username && u.username.toLowerCase() === 'admin');
+            if (legacyAdm) legacyAdm.isMainAdmin = true;
+          }
+          users = ensureUserDefaults(cloudList);
+          memoryUsers = users;
+          try { localStorage.setItem(DB_KEY, JSON.stringify(users)); } catch {}
+          if (currentUser) {
+            const refreshed = users.find(u => (isMainAdminUser(u) && isMainAdminUser(currentUser)) || u.username === currentUser.username);
+            if (refreshed) {
+              if (refreshed.banned) {
+                document.getElementById('btnLogout').click();
+                showToast('Hesabınız yönetici tarafından engellendi.');
+                return;
+              }
+              const oldPts = currentUser.points;
+              currentUser = refreshed;
+              syncHud();
+              if (refreshed.points > oldPts) {
+                showToast(`🪙 Hesabına +${formatBigNumber(refreshed.points - oldPts)} puan eklendi!`);
+              }
+            } else {
+              currentUser = null;
+              setSessionUsername(null);
+              appView.classList.add('hidden');
+              authView.classList.remove('hidden');
+              return;
+            }
+          }
+        }
+      }
+
+      if (includeMessages) {
+        const mRes = await fetch(`${FS_BASE}/buz_kulesi_msgs?pageSize=40&key=${FIREBASE_CONFIG.apiKey}`).catch(() => null);
+        if (mRes && mRes.ok) {
+          const mData = await mRes.json();
+          const mList = [];
+          for (const d of (mData.documents || [])) {
+            const raw = d?.fields?.payload?.stringValue;
+            if (raw) { try { mList.push(JSON.parse(raw)); } catch {} }
+          }
+          mList.sort((a, b) => (a.at || 0) - (b.at || 0));
+          adminMessages = mList;
+          try { localStorage.setItem('buz_kulesi_msgs_v1', JSON.stringify(adminMessages)); } catch {}
+        }
+      }
+
+      if (aRes && aRes.ok) {
+        const aData = await aRes.json();
+        const multVal = Number(aData?.fields?.mult?.stringValue || '1');
+        if (multVal >= 1 && multVal <= 10) livePointsMult = multVal;
+        const annId = aData?.fields?.annId?.stringValue || '';
+        const annText = aData?.fields?.annText?.stringValue || '';
+        if (annId && annText) {
+          document.body.dataset.latestAnnId = annId;
+          latestAnnounceText = annText;
+          showAnnouncementIfNew(false);
+          syncHud();
+        }
+      }
+      enforceMaintenanceCheck();
+    } catch (e) { console.warn("Sync err:", e); }
+    finally { syncBusyAt = 0; }
+  }
+
+  let users = loadUsers();
+  let currentUser = null;
+  let adminFilterOnlineOnly = false;
+  let lastActivityAt = Date.now();
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true });
+  });
+
+  function isUserOnline(u) {
+    if (currentUser && u.username === currentUser.username) return true;
+    return Boolean(u.online && u.lastSeen && (Date.now() - u.lastSeen < 130000));
+  }
+
+  function getSessionUsername() { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } }
+  function setSessionUsername(name) {
+    try {
+      if (name) localStorage.setItem(SESSION_KEY, name);
+      else localStorage.removeItem(SESSION_KEY);
+    } catch {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+  }
+
+  const authView = document.getElementById('authView');
+  const appView = document.getElementById('appView');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  document.getElementById('btnMaintRecheck').addEventListener('click', async () => {
+    await syncFromCloudIfEnabled(false);
+    if (!maintenanceState.active) showToast('Bakım tamamlandı! Giriş yapabilirsin.');
+    else showToast('Bakım devam ediyor...');
+  });
+  document.getElementById('btnMaintAdminLogin').addEventListener('click', () => {
+    document.getElementById('maintenanceScreen').classList.add('hidden');
+  });
+
+  document.getElementById('tabLogin').addEventListener('click', () => {
+    loginForm.classList.remove('hidden'); registerForm.classList.add('hidden');
+    document.getElementById('tabLogin').className = 'tab-btn active-login';
+    document.getElementById('tabRegister').className = 'tab-btn';
+  });
+  document.getElementById('tabRegister').addEventListener('click', () => {
+    registerForm.classList.remove('hidden'); loginForm.classList.add('hidden');
+    document.getElementById('tabRegister').className = 'tab-btn active-reg';
+    document.getElementById('tabLogin').className = 'tab-btn';
+  });
+
+  function enterApp(user) {
+    if (maintenanceState.active && !isMainAdminUser(user) && !user.maintBypass && !getPermissions(user).canMaint) {
+      enforceMaintenanceCheck();
+      return;
+    }
+    currentUser = user;
+    currentUser.online = true;
+    currentUser.lastSeen = Date.now();
+    lastActivityAt = Date.now();
+    saveUsers(users, currentUser);
+    setSessionUsername(user.username);
+    document.getElementById('maintenanceScreen').classList.add('hidden');
+    authView.classList.add('hidden');
+    appView.classList.remove('hidden');
+    syncHud();
+    showAnnouncementIfNew(false);
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      resetGameToIdle();
+    });
+  }
+
+  let loginBusy = false;
+  async function performLogin() {
+    if (loginBusy) return;
+    loginBusy = true;
+    try {
+      await syncFromCloudIfEnabled(false);
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value.trim();
+      const err = document.getElementById('loginError');
+      if (!u || !p) { err.textContent = 'Lütfen kullanıcı adı ve şifre girin.'; err.classList.remove('hidden'); return; }
+      const found = users.find(x => x.username && x.username.toLowerCase() === u && x.pass === p);
+      if (!found) { err.textContent = 'Kullanıcı adı veya şifre hatalı!'; err.classList.remove('hidden'); return; }
+      if (found.banned) { err.textContent = 'Bu hesap yönetici tarafından engellenmiştir.'; err.classList.remove('hidden'); return; }
+      if (maintenanceState.active && !isMainAdminUser(found) && !found.maintBypass && !getPermissions(found).canMaint) {
+        err.classList.add('hidden');
+        enforceMaintenanceCheck();
+        return;
+      }
+      err.classList.add('hidden');
+      enterApp(found);
+    } finally { loginBusy = false; }
+  }
+  loginForm.addEventListener('submit', e => { e.preventDefault(); performLogin(); });
+  document.getElementById('loginSubmitBtn').addEventListener('click', e => { e.preventDefault(); performLogin(); });
+
+  let regBusy = false;
+  async function performRegister() {
+    if (regBusy) return;
+    regBusy = true;
+    try {
+      await syncFromCloudIfEnabled(false);
+      if (maintenanceState.active) { enforceMaintenanceCheck(); return; }
+      const u = document.getElementById('regUser').value.trim();
+      const p = document.getElementById('regPass').value.trim();
+      const err = document.getElementById('regError');
+      if (u.length < 3 || p.length < 4) { err.textContent = 'Kullanıcı adı en az 3, şifre en az 4 karakter olmalı.'; err.classList.remove('hidden'); return; }
+      if (users.some(x => x.username && x.username.toLowerCase() === u.toLowerCase())) { err.textContent = 'Bu kullanıcı adı zaten alınmış!'; err.classList.remove('hidden'); return; }
+      const noMainAdminExists = !users.some(x => isMainAdminUser(x));
+      const nextNo = noMainAdminExists ? 0 : users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
+      const newUser = {
+        username: u, pass: p, isMainAdmin: noMainAdminExists, memberNo: nextNo,
+        banned: false, isGold: noMainAdminExists,
+        canMaint: noMainAdminExists, maintBypass: noMainAdminExists,
+        selectedChar: 'default',
+        ownedChars: noMainAdminExists ? ['default', 'pikachu', 'gorilla', 'rabbit', 'dragon'] : ['default'],
+        ownedSkills: noMainAdminExists ? ['pika_s1', 'pika_s2', 'pika_p', 'gor_s1', 'gor_s2', 'gor_p', 'rab_s1', 'rab_s2', 'rab_p', 'drg_s1', 'drg_s2', 'drg_p'] : [],
+        points: noMainAdminExists ? 500000000 : 1000, exp: 0, bestFloor: 0, online: true, lastSeen: Date.now(),
+        upgrades: { superJump: false, megaJump: false }, launches: { super: 1, mega: 0 },
+        autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
+      };
+      users.push(newUser);
+      await saveSingleUserToCloud(newUser);
+      await saveUsers(users, newUser);
+      err.classList.add('hidden');
+      enterApp(newUser);
+    } finally { regBusy = false; }
+  }
+  registerForm.addEventListener('submit', e => { e.preventDefault(); performRegister(); });
+  document.getElementById('regSubmitBtn').addEventListener('click', e => { e.preventDefault(); performRegister(); });
+
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    leaveMpRoomSilent();
+    game.running = false;
+    game.lollipopTime = 0; game.bigStoneTime = 0;
+    if (currentUser) {
+      currentUser.online = false;
+      saveUsers(users, currentUser);
+    }
+    currentUser = null;
+    setSessionUsername(null);
+    appView.classList.add('hidden');
+    authView.classList.remove('hidden');
+  });
+
+  function getActiveChar() {
+    const cid = currentUser?.selectedChar || 'default';
+    return CHARACTERS[cid] || CHARACTERS.default;
+  }
+
+  function userHasSkill(skillId) {
+    if (!skillId || !currentUser) return false;
+    if (isMainAdminUser(currentUser)) return true;
+    return Array.isArray(currentUser.ownedSkills) && currentUser.ownedSkills.includes(skillId);
+  }
+
+  function syncHud() {
+    if (!currentUser) return;
+    const ch = getActiveChar();
+    const isGold = Boolean(currentUser.isGold);
+    const isMain = isMainAdminUser(currentUser);
+    const noText = isMain ? '#ADMİN' : `#${currentUser.memberNo || 1}`;
+    document.getElementById('hudCharEmoji').textContent = ch.emoji;
+    document.getElementById('hudMemberNo').textContent = noText;
+    document.getElementById('hudUsername').textContent = currentUser.username;
+    document.getElementById('hudGoldBadge').classList.toggle('hidden', !isGold);
+    document.getElementById('hudPoints').textContent = formatBigNumber(currentUser.points);
+    document.getElementById('hudBestFloor').textContent = currentUser.bestFloor;
+    document.getElementById('hudLevel').textContent = getUserEffectiveLevel(currentUser);
+    document.getElementById('hudRankTitle').textContent = getRankTitle(currentUser);
+    document.getElementById('marketPoints').textContent = `${formatBigNumber(currentUser.points)} 🪙`;
+    document.getElementById('ovCharName').textContent = `${ch.emoji} ${ch.name}`;
+    document.getElementById('ovIcon').textContent = ch.emoji;
+
+    const hasS1 = userHasSkill(ch.skill1.id);
+    const hasS2 = userHasSkill(ch.skill2.id);
+    const hasPas = userHasSkill(ch.passive.id);
+
+    const s1 = document.getElementById('btnSkill1');
+    const s2 = document.getElementById('btnSkill2');
+    if (ch.id === 'default') {
+      s1.textContent = '🔒 Yetenek 1 (Karakter Al)';
+      s2.textContent = '🔒 Yetenek 2 (Karakter Al)';
+      s1.disabled = true; s2.disabled = true;
+      document.getElementById('passiveSkillBadge').textContent = 'Pasif: Yok';
+    } else {
+      s1.textContent = !hasS1 ? `🔒 ${ch.skill1.name}` : (game.skill1Cd > 0 ? `${ch.skill1.name} (${Math.ceil(game.skill1Cd)}s)` : ch.skill1.name);
+      s1.disabled = !hasS1 || !game.running || game.skill1Cd > 0;
+      s2.textContent = !hasS2 ? `🔒 ${ch.skill2.name}` : (game.skill2Cd > 0 ? `${ch.skill2.name} (${Math.ceil(game.skill2Cd)}s)` : ch.skill2.name);
+      s2.disabled = !hasS2 || !game.running || game.skill2Cd > 0;
+      document.getElementById('passiveSkillBadge').textContent = hasPas
+        ? `Pasif: ${ch.passive.name.split('(')[0].trim()}`
+        : 'Pasif: 🔒 Kilitli';
+    }
+
+    const perms = getPermissions(currentUser);
+    const roleLabel = isMain ? '👑 Ana Admin' : (currentUser.customRoleTitle || (perms.canMaint ? '🔧 Bakım Yetkili' : ''));
+    const badge = document.getElementById('hudAdminBadge');
+    badge.textContent = roleLabel;
+    badge.classList.toggle('hidden', !perms.isStaff);
+    const admBtn = document.getElementById('btnAdmin');
+    admBtn.textContent = isMain ? '👑 Yönetim' : `🛡️ ${roleLabel || 'Panel'}`;
+    admBtn.classList.toggle('hidden', !perms.isStaff);
+
+    const totalLaunches = isGold ? '∞' : ((currentUser.launches?.super || 0) + (currentUser.launches?.mega || 0));
+    document.getElementById('launchCharges').textContent = totalLaunches;
+    document.getElementById('touchLaunch').disabled = !game.running || (!isGold && totalLaunches <= 0);
+
+    const aj = isGold ? '∞' : (currentUser.autoJumps || 0);
+    document.getElementById('autoJumpCount').textContent = aj;
+    const ajBtn = document.getElementById('touchAutoJump');
+    ajBtn.disabled = !isGold && aj <= 0;
+    ajBtn.style.background = game.autoJumpOn ? '#0284c7' : '#0f172a';
+    ajBtn.style.color = game.autoJumpOn ? '#ffffff' : '#7dd3fc';
+
+    const lolli = isGold ? '∞' : (currentUser.lollipops || 0);
+    document.getElementById('lollipopCount').textContent = lolli;
+    document.getElementById('touchLollipop').disabled = !game.running || (!isGold && lolli <= 0) || game.lollipopTime > 0;
+
+    const bs = isGold ? '∞' : (currentUser.bigStones || 0);
+    document.getElementById('bigStoneCount').textContent = bs;
+    document.getElementById('touchBigStone').disabled = !game.running || (!isGold && bs <= 0) || game.bigStoneTime > 0;
+
+    const hm = isGold ? '∞' : (currentUser.hammers || 0);
+    document.getElementById('hammerCount').textContent = hm;
+    const hmBtn = document.getElementById('touchHammer');
+    hmBtn.classList.toggle('hidden', !mpState.inMatch);
+    hmBtn.disabled = !mpState.inMatch || !game.running || (!isGold && hm <= 0);
+  }
+
+  function renderCharacterModal() {
+    const grid = document.getElementById('charGrid');
+    grid.innerHTML = '';
+    const curId = currentUser?.selectedChar || 'default';
+    const isMain = isMainAdminUser(currentUser);
+    const ownedChars = currentUser?.ownedChars || ['default'];
+
+    Object.values(CHARACTERS).forEach(ch => {
+      const unlocked = isMain || ch.free || ownedChars.includes(ch.id);
+      const s1Open = userHasSkill(ch.skill1.id);
+      const s2Open = userHasSkill(ch.skill2.id);
+      const pasOpen = userHasSkill(ch.passive.id);
+
+      const card = document.createElement('div');
+      card.className = 'list-card';
+      card.style.borderColor = curId === ch.id ? ch.color : '#1e293b';
+      card.innerHTML = `
+        <div class="list-card-row">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:28px;">${ch.emoji}</span>
+            <div>
+              <div style="font-size:14px;font-weight:900;color:${ch.color};">${ch.name} ${!unlocked ? '🔒' : ''}</div>
+              <div style="font-size:10px;color:#94a3b8;">${ch.specialty}</div>
+            </div>
+          </div>
+          ${unlocked
+            ? `<button data-pick-char="${ch.id}" type="button" class="btn act-btn ${curId === ch.id ? 'act-green' : 'act-sky'}">${curId === ch.id ? 'Seçili ✓' : 'Kuşan'}</button>`
+            : `<button data-goto-mkt="chars" type="button" class="btn act-btn act-amber">🛒 Marketten Al</button>`
+          }
+        </div>
+        ${ch.id !== 'default' ? `
+          <div style="font-size:11px;color:#e2e8f0;background:#0f172a;padding:7px 9px;border-radius:10px;line-height:1.45;">
+            <div><strong>1. ${ch.skill1.name}:</strong> ${s1Open ? '<span style="color:#34d399;">Açık ✓</span>' : '<span style="color:#fca5af;">🔒 Marketten Aç</span>'} — ${ch.skill1.desc}</div>
+            <div><strong>2. ${ch.skill2.name}:</strong> ${s2Open ? '<span style="color:#34d399;">Açık ✓</span>' : '<span style="color:#fca5af;">🔒 Marketten Aç</span>'} — ${ch.skill2.desc}</div>
+            <div style="color:#a5b4fc;"><strong>3. Pasif:</strong> ${pasOpen ? '<span style="color:#34d399;">Açık ✓</span>' : '<span style="color:#fca5af;">🔒 Marketten Aç</span>'} — ${ch.passive.name}</div>
+          </div>
+        ` : ''}
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('charGrid').addEventListener('click', e => {
+    const pickBtn = e.target.closest('button[data-pick-char]');
+    if (pickBtn && currentUser) {
+      currentUser.selectedChar = pickBtn.dataset.pickChar;
+      saveUsers(users, currentUser);
+      syncHud();
+      renderCharacterModal();
+      showToast(`${CHARACTERS[currentUser.selectedChar].name} seçildi!`);
+      return;
+    }
+    const mktBtn = e.target.closest('button[data-goto-mkt]');
+    if (mktBtn) {
+      document.getElementById('charModal').classList.add('hidden');
+      currentMarketTab = mktBtn.dataset.gotoMkt;
+      renderMarket();
+      marketModal.classList.remove('hidden');
+    }
+  });
+
+  document.getElementById('btnCharSelect').addEventListener('click', () => { renderCharacterModal(); document.getElementById('charModal').classList.remove('hidden'); });
+  document.getElementById('ovOpenCharBtn').addEventListener('click', () => { renderCharacterModal(); document.getElementById('charModal').classList.remove('hidden'); });
+  document.getElementById('closeCharBtn').addEventListener('click', () => document.getElementById('charModal').classList.add('hidden'));
+
+  document.getElementById('btnUpdates').addEventListener('click', () => document.getElementById('updatesModal').classList.remove('hidden'));
+  document.getElementById('closeUpdatesBtn').addEventListener('click', () => document.getElementById('updatesModal').classList.add('hidden'));
+
+  document.getElementById('btnPassword').addEventListener('click', () => {
+    document.getElementById('oldPass').value = '';
+    document.getElementById('newPass').value = '';
+    document.getElementById('passError').classList.add('hidden');
+    document.getElementById('passwordModal').classList.remove('hidden');
+  });
+  document.getElementById('closePassBtn').addEventListener('click', () => document.getElementById('passwordModal').classList.add('hidden'));
+
+  document.getElementById('btnContactAdmin').addEventListener('click', () => {
+    document.getElementById('mailSubject').value = '';
+    document.getElementById('mailBody').value = '';
+    document.getElementById('contactModal').classList.remove('hidden');
+  });
+  document.getElementById('closeContactBtn').addEventListener('click', () => document.getElementById('contactModal').classList.add('hidden'));
+  document.getElementById('sendMailBtn').addEventListener('click', async () => {
+    if (!currentUser) return;
+    const subj = document.getElementById('mailSubject').value.trim() || 'Genel Bildirim';
+    const body = document.getElementById('mailBody').value.trim();
+    if (!body) { showToast('Lütfen bir mesaj yazın.'); return; }
+    const msg = { id: 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 1000), from: currentUser.username, subject: subj, body, at: Date.now() };
+    adminMessages.push(msg);
+    await saveMessageToCloud(msg);
+    document.getElementById('contactModal').classList.add('hidden');
+    showToast('Bildirimin yönetim paneline gönderildi!');
+  });
+
+  document.getElementById('closeAnnounceBtn').addEventListener('click', () => document.getElementById('announceModal').classList.add('hidden'));
+  document.getElementById('btnBroadcast').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canEvent) return;
+    const txt = document.getElementById('broadcastInput').value.trim();
+    if (!txt) { showToast('Bilgilendirme metni yazın.'); return; }
+    const annId = 'ann_' + Date.now();
+    lastSeenAnnounceId = annId;
+    document.body.dataset.latestAnnId = annId;
+    latestAnnounceText = txt;
+    try { localStorage.setItem('buz_kulesi_last_ann', annId); } catch {}
+    const mult = document.getElementById('liveMultSelect').value || '1';
+    livePointsMult = Number(mult);
+    if (CLOUD_ENABLED) {
+      await fetch(`${FS_BASE}/buz_kulesi_meta/config?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { annId: { stringValue: annId }, annText: { stringValue: txt }, mult: { stringValue: mult } } })
+      }).catch(() => {});
+    }
+    document.getElementById('broadcastInput').value = '';
+    syncHud();
+    showToast('Bilgilendirme & etkinlik herkese yayınlandı!');
+  });
+
+  document.getElementById('btnClearInbox').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canInbox) return;
+    const oldList = [...adminMessages];
+    adminMessages = [];
+    try { localStorage.setItem('buz_kulesi_msgs_v1', '[]'); } catch {}
+    renderAdminUsers();
+    if (CLOUD_ENABLED) {
+      for (const m of oldList) {
+        if (m.id) fetch(`${FS_BASE}/buz_kulesi_msgs/${m.id}?key=${FIREBASE_CONFIG.apiKey}`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+    showToast('Bildirimler temizlendi.');
+  });
+
+  document.getElementById('passChangeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!currentUser) return;
+    const oldP = document.getElementById('oldPass').value.trim();
+    const newP = document.getElementById('newPass').value.trim();
+    const err = document.getElementById('passError');
+    if (oldP !== currentUser.pass) { err.textContent = 'Mevcut şifren hatalı!'; err.classList.remove('hidden'); return; }
+    if (newP.length < 4) { err.textContent = 'Yeni şifre en az 4 karakter olmalı.'; err.classList.remove('hidden'); return; }
+    currentUser.pass = newP;
+    saveUsers(users, currentUser);
+    err.classList.add('hidden');
+    document.getElementById('passwordModal').classList.add('hidden');
+    showToast('Şifren başarıyla değiştirildi!');
+  });
+
+  const marketModal = document.getElementById('marketModal');
+  document.querySelectorAll('button[data-mkt-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentMarketTab = btn.dataset.mktTab;
+      renderMarket();
+    });
+  });
+
+  function renderMarket() {
+    if (!currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    const isMain = isMainAdminUser(currentUser);
+    document.getElementById('marketPoints').textContent = `${formatBigNumber(currentUser.points)} 🪙`;
+    const list = document.getElementById('marketList');
+    list.innerHTML = '';
+
+    const items = currentMarketTab === 'all' ? MARKET_ITEMS : MARKET_ITEMS.filter(x => x.cat === currentMarketTab);
+    items.forEach(item => {
+      const price = getItemPrice(item);
+      const ownedChar = item.type === 'char' && (isMain || currentUser.ownedChars.includes(item.charId));
+      const ownedSkill = item.type === 'skill' && (isMain || currentUser.ownedSkills.includes(item.skillKey));
+      const ownedGold = item.id === 'goldMember' && isGold;
+      const ownedPerm = item.type === 'permanent' && (isGold || currentUser.upgrades[item.id]);
+      const missingReqChar = item.type === 'skill' && !isMain && !currentUser.ownedChars.includes(item.reqChar);
+      const disabled = ownedChar || ownedSkill || ownedGold || ownedPerm;
+
+      let countText = 'Kalıcı';
+      if (item.type === 'char') countText = ownedChar ? 'Sahipsin ✓' : 'Karakter';
+      else if (item.type === 'skill') countText = ownedSkill ? 'Açık ✓' : (missingReqChar ? `Önce ${CHARACTERS[item.reqChar].name} Al` : 'Özel Yetenek');
+      else if (item.id === 'goldMember') countText = isGold ? 'AKTİF 👑' : 'VIP Paket';
+      else if (isGold) countText = 'Stok: ∞ (GOLD)';
+      else if (item.id === 'revive') countText = `Stok: ${currentUser.revives || 0}`;
+      else if (item.id === 'bigStone') countText = `Stok: ${currentUser.bigStones || 0}`;
+      else if (item.id === 'hammer') countText = `Stok: ${currentUser.hammers || 0}`;
+      else if (item.id === 'powerLollipop') countText = `Stok: ${currentUser.lollipops || 0}`;
+      else if (item.id === 'superLaunch') countText = `Stok: ${currentUser.launches?.super || 0}`;
+      else if (item.id === 'megaLaunch') countText = `Stok: ${currentUser.launches?.mega || 0}`;
+      else if (item.id === 'autoJump10') countText = `Stok: ${currentUser.autoJumps || 0}`;
+
+      const card = document.createElement('div');
+      card.className = 'list-card';
+      if (item.id === 'goldMember') card.style.borderColor = '#f59e0b';
+      card.innerHTML = `
+        <div class="list-card-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:#0f172a;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${item.emoji}</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:12px;font-weight:900;color:${item.id === 'goldMember' ? '#fcd34d' : '#fff'};">${item.name}</span>
+                <span style="font-size:10px;padding:2px 6px;border-radius:999px;font-weight:700;background:rgba(56,189,248,0.16);color:#7dd3fc;">${countText}</span>
+              </div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${item.desc}</div>
+            </div>
+          </div>
+          <button data-buy="${item.id}" type="button" ${disabled ? 'disabled' : ''} class="btn act-btn ${disabled ? '' : item.id === 'goldMember' ? 'act-gold' : 'act-amber'}" style="padding:8px 10px;flex-shrink:0;">
+            ${disabled ? 'Açık' : `${formatBigNumber(price)} 🪙`}
+          </button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById('marketList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-buy]');
+    if (!btn || btn.disabled || !currentUser) return;
+    const item = MARKET_ITEMS.find(x => x.id === btn.dataset.buy);
+    if (!item) return;
+    const price = getItemPrice(item);
+
+    if (item.type === 'skill' && !isMainAdminUser(currentUser) && !currentUser.ownedChars.includes(item.reqChar)) {
+      showToast(`Önce ${CHARACTERS[item.reqChar].name} karakterini satın almalısın!`);
+      return;
+    }
+    if (currentUser.points < price) { showToast('Yetersiz puan!'); return; }
+
+    if (item.type === 'char') {
+      if (currentUser.ownedChars.includes(item.charId)) return;
+      currentUser.points -= price;
+      currentUser.ownedChars.push(item.charId);
+      currentUser.selectedChar = item.charId;
+    } else if (item.type === 'skill') {
+      if (currentUser.ownedSkills.includes(item.skillKey)) return;
+      currentUser.points -= price;
+      currentUser.ownedSkills.push(item.skillKey);
+    } else if (item.id === 'goldMember') {
+      if (currentUser.isGold) return;
+      currentUser.points -= price;
+      currentUser.isGold = true;
+      currentUser.upgrades.superJump = true;
+      currentUser.upgrades.megaJump = true;
+    } else if (item.type === 'permanent') {
+      if (currentUser.upgrades[item.id]) return;
+      currentUser.points -= price;
+      currentUser.upgrades[item.id] = true;
+    } else {
+      currentUser.points -= price;
+      if (item.id === 'revive') currentUser.revives = (currentUser.revives || 0) + 1;
+      else if (item.id === 'bigStone') currentUser.bigStones = (currentUser.bigStones || 0) + 1;
+      else if (item.id === 'hammer') currentUser.hammers = (currentUser.hammers || 0) + 1;
+      else if (item.id === 'powerLollipop') currentUser.lollipops = (currentUser.lollipops || 0) + 1;
+      else if (item.id === 'superLaunch') currentUser.launches.super += item.charges;
+      else if (item.id === 'megaLaunch') currentUser.launches.mega += item.charges;
+      else if (item.id === 'autoJump10') currentUser.autoJumps = (currentUser.autoJumps || 0) + item.charges;
+    }
+    sfx.play('coin');
+    saveUsers(users, currentUser);
+    syncHud();
+    renderMarket();
+    showToast(`${item.name} satın alındı!`);
+  });
+
+  document.getElementById('btnMarket').addEventListener('click', () => { renderMarket(); marketModal.classList.remove('hidden'); });
+  document.getElementById('closeMarketBtn').addEventListener('click', () => marketModal.classList.add('hidden'));
+
+  document.getElementById('btnLeaders').addEventListener('click', () => {
+    const list = document.getElementById('leaderList');
+    list.innerHTML = '';
+    const sorted = [...users].filter(u => !u.banned).sort((a, b) => b.bestFloor - a.bestFloor);
+    sorted.forEach((u, idx) => {
+      const row = document.createElement('div');
+      row.className = 'list-card';
+      const noStr = isMainAdminUser(u) ? '#ADMİN' : `#${u.memberNo || 1}`;
+      row.innerHTML = `
+        <div class="list-card-row">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:900;color:${idx === 0 ? '#fbbf24' : '#94a3b8'};">${idx + 1}.</span>
+            <span style="font-size:10px;color:#38bdf8;font-weight:800;">${noStr}</span>
+            <span style="font-size:13px;font-weight:800;color:#fff;">${u.username}</span>
+            ${u.isGold ? '<span class="badge-gold">GOLD</span>' : ''}
+            <span style="font-size:10px;color:#fcd34d;font-weight:700;">${getRankTitle(u)}</span>
+          </div>
+          <span style="font-size:12px;font-weight:900;color:#67e8f9;">${u.bestFloor}. Kat</span>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById('leaderModal').classList.remove('hidden');
+  });
+  document.getElementById('closeLeaderBtn').addEventListener('click', () => document.getElementById('leaderModal').classList.add('hidden'));
+
+  function renderPriceEditor() {
+    const box = document.getElementById('priceEditorList');
+    box.innerHTML = '';
+    MARKET_ITEMS.forEach(item => {
+      const curPrice = getItemPrice(item);
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0f172a;padding:5px 8px;border-radius:9px;';
+      row.innerHTML = `
+        <span style="font-size:11px;font-weight:800;color:#e2e8f0;flex:1;">${item.name}</span>
+        <input data-price-inp="${item.id}" type="text" value="${curPrice}" placeholder="Örn: 50m, 1 katrilyon" style="width:125px;padding:4px 7px;border-radius:7px;background:#020617;border:1px solid #334155;color:#fcd34d;font-size:11px;font-weight:800;" />
+        <button data-save-price="${item.id}" type="button" class="btn act-btn act-green">Kaydet</button>
+      `;
+      box.appendChild(row);
+    });
+  }
+
+  document.getElementById('btnTogglePriceBox').addEventListener('click', () => {
+    const box = document.getElementById('priceManageBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) renderPriceEditor();
+  });
+
+  document.getElementById('priceEditorList').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-save-price]');
+    if (!btn || !isMainAdminUser(currentUser)) return;
+    const itemId = btn.dataset.savePrice;
+    const inp = document.querySelector(`input[data-price-inp="${itemId}"]`);
+    const parsed = parseBigNumberInput(inp.value);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      showToast('Geçerli bir sayı girin (Örn: 50m, 1 milyar, 10 desilyon)');
+      return;
+    }
+    customPrices[itemId] = parsed;
+    await saveCustomPricesToCloud();
+    showToast(`Fiyat ${formatBigNumber(parsed)} 🪙 olarak güncellendi!`);
+  });
+
+  document.getElementById('btnResetPrices').addEventListener('click', async () => {
+    if (!isMainAdminUser(currentUser)) return;
+    customPrices = {};
+    await saveCustomPricesToCloud();
+    renderPriceEditor();
+    showToast('Tüm market fiyatları varsayılana döndürüldü!');
+  });
+
+  function renderMaintenanceBox() {
+    document.getElementById('maintStateLabel').textContent = maintenanceState.active ? 'AKTİF (KİLİTLİ)' : 'KAPALI';
+    document.getElementById('maintStateLabel').style.color = maintenanceState.active ? '#fda4af' : '#34d399';
+    document.getElementById('maintReasonInput').value = maintenanceState.reason || '';
+    document.getElementById('maintEndInput').value = maintenanceState.endTime || '';
+    const logsBox = document.getElementById('maintLogsList');
+    logsBox.innerHTML = (maintenanceState.logs || []).length === 0
+      ? 'Henüz kayıt yok.'
+      : maintenanceState.logs.map(l => `<div>• ${l}</div>`).join('');
+  }
+
+  document.getElementById('btnToggleMaintBox').addEventListener('click', () => {
+    const box = document.getElementById('maintManageBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) renderMaintenanceBox();
+  });
+
+  document.getElementById('btnMaintOn').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canMaint) return;
+    maintenanceState.active = true;
+    maintenanceState.reason = document.getElementById('maintReasonInput').value.trim() || 'Planlı sistem bakımı yapılmaktadır.';
+    maintenanceState.endTime = document.getElementById('maintEndInput').value.trim() || 'Kısa süre içinde';
+    await saveMaintenanceState(`${currentUser.username} bakım modunu AÇTI (${maintenanceState.reason})`);
+    renderMaintenanceBox();
+    showToast('🔧 Bakım modu aktif!');
+  });
+
+  document.getElementById('btnEmergencyMaint').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canMaint) return;
+    maintenanceState.active = true;
+    maintenanceState.reason = 'ACİL BAKIM: Sistem güvenliği ve güncelleme çalışması.';
+    maintenanceState.endTime = 'En kısa sürede';
+    await saveMaintenanceState(`${currentUser.username} ACİL BAKIM başlattı!`);
+    renderMaintenanceBox();
+    showToast('⚡ ACİL BAKIM aktif edildi!');
+  });
+
+  document.getElementById('btnMaintOff').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canMaint) return;
+    maintenanceState.active = false;
+    await saveMaintenanceState(`${currentUser.username} bakım modunu KAPATTI.`);
+    renderMaintenanceBox();
+    showToast('🔓 Bakım modu kapatıldı!');
+  });
+
+  let editingRoleTarget = null;
+  function openCustomRoleModal(targetUser) {
+    editingRoleTarget = targetUser;
+    document.getElementById('roleTargetName').textContent = targetUser.username;
+    document.getElementById('customRoleTitleInput').value = targetUser.customRoleTitle || '';
+    const cp = targetUser.customPerms || {};
+    document.getElementById('permInbox').checked = Boolean(cp.inbox);
+    document.getElementById('permEvent').checked = Boolean(cp.event);
+    document.getElementById('permPoints').checked = Boolean(cp.points);
+    document.getElementById('permLevel').checked = Boolean(cp.level);
+    document.getElementById('permGold').checked = Boolean(cp.gold);
+    document.getElementById('permBanDelete').checked = Boolean(cp.banDelete);
+    document.getElementById('permMaint').checked = Boolean(cp.maint || targetUser.canMaint);
+    document.getElementById('permCreateUser').checked = Boolean(cp.createUser);
+    document.getElementById('customRoleModal').classList.remove('hidden');
+  }
+
+  document.getElementById('closeRoleModalBtn').addEventListener('click', () => document.getElementById('customRoleModal').classList.add('hidden'));
+
+  document.getElementById('btnSaveCustomRole').addEventListener('click', async () => {
+    if (!editingRoleTarget || !isMainAdminUser(currentUser)) return;
+    const title = document.getElementById('customRoleTitleInput').value.trim();
+    const permsObj = {
+      inbox: document.getElementById('permInbox').checked,
+      event: document.getElementById('permEvent').checked,
+      points: document.getElementById('permPoints').checked,
+      level: document.getElementById('permLevel').checked,
+      gold: document.getElementById('permGold').checked,
+      banDelete: document.getElementById('permBanDelete').checked,
+      maint: document.getElementById('permMaint').checked,
+      createUser: document.getElementById('permCreateUser').checked
+    };
+    const anyChecked = Object.values(permsObj).some(Boolean);
+    editingRoleTarget.customRoleTitle = title || (anyChecked ? 'Özel Yetkili' : '');
+    editingRoleTarget.customPerms = permsObj;
+    editingRoleTarget.canMaint = permsObj.maint;
+    await saveUsers(users, editingRoleTarget);
+    document.getElementById('customRoleModal').classList.add('hidden');
+    renderAdminUsers();
+    showToast(`${editingRoleTarget.username} yetkisi kaydedildi!`);
+  });
+
+  document.getElementById('btnClearCustomRole').addEventListener('click', async () => {
+    if (!editingRoleTarget || !isMainAdminUser(currentUser)) return;
+    editingRoleTarget.customRoleTitle = '';
+    editingRoleTarget.customPerms = {};
+    editingRoleTarget.canMaint = false;
+    await saveUsers(users, editingRoleTarget);
+    document.getElementById('customRoleModal').classList.add('hidden');
+    renderAdminUsers();
+    showToast(`${editingRoleTarget.username} yetkileri kaldırıldı.`);
+  });
+
+  function renderAdminUsers() {
+    if (!currentUser) return;
+    const perms = getPermissions(currentUser);
+    document.getElementById('adminPanelTitle').textContent = `${perms.isMain ? '👑 Ana Admin' : (currentUser.customRoleTitle || 'Yetkili')} Paneli`;
+    document.getElementById('btnTogglePriceBox').classList.toggle('hidden', !perms.canPrices);
+    document.getElementById('btnToggleMaintBox').classList.toggle('hidden', !perms.canMaint);
+    document.getElementById('adminCreateBox').classList.toggle('hidden', !perms.canCreateUser);
+    document.getElementById('adminEventBox').classList.toggle('hidden', !perms.canEvent);
+    document.getElementById('adminInboxWrap').classList.toggle('hidden', !perms.canInbox);
+
+    const onlineUsersCount = users.filter(u => isUserOnline(u)).length;
+    document.getElementById('onlineCountBadge').textContent = onlineUsersCount;
+    document.getElementById('btnFilterOnline').style.outline = adminFilterOnlineOnly ? '2px solid #67e8f9' : 'none';
+
+    document.getElementById('inboxCount').textContent = adminMessages.length;
+    const inboxList = document.getElementById('adminInboxList');
+    inboxList.innerHTML = adminMessages.length === 0
+      ? '<div style="font-size:11px;color:#64748b;">Henüz mesaj yok.</div>'
+      : adminMessages.slice().reverse().map(m => `<div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:6px;font-size:11px;"><strong style="color:#fcd34d;">${m.from}</strong>: <strong style="color:#e2e8f0;">${m.subject}</strong><div style="color:#94a3b8;margin-top:2px;">${m.body}</div></div>`).join('');
+
+    const list = document.getElementById('adminUserList');
+    list.innerHTML = '';
+    if (!perms.canPoints && !perms.canLevel && !perms.canBanDelete && !perms.canRole && !perms.canGold) {
+      list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Atanan görevlerin kapsamında bildirimleri inceleyebilir, etkinlik yayınlayabilir veya bakımı yönetebilirsin.</div>';
+      return;
+    }
+
+    const shown = adminFilterOnlineOnly ? users.filter(u => isUserOnline(u)) : users;
+    shown.forEach(u => {
+      const targetIsMain = isMainAdminUser(u);
+      const targetIsStaff = targetIsMain || hasCustomStaffRole(u);
+      const isSelf = u.username === currentUser.username;
+
+      // YETKİ HİYERARŞİSİ:
+      // Ana Admin herkese müdahale edebilir; alt yetkililer kendilerine ve yetkisizlere karışabilir,
+      // ancak diğer yetkililere ve Ana Admin'e kesinlikle müdahale edemez.
+      const canActOnTarget = perms.isMain ? true : (isSelf || !targetIsStaff);
+
+      const on = isUserOnline(u);
+      const noStr = targetIsMain ? '#ADMİN' : `#${u.memberNo || 1}`;
+      const badgeLabel = targetIsMain ? '👑 Ana Admin' : (u.customRoleTitle || '👤 Oyuncu');
+
+      const card = document.createElement('div');
+      card.className = 'list-card';
+      card.style.borderColor = u.banned ? 'rgba(244,63,94,0.5)' : '#1e293b';
+      card.innerHTML = `
+        <div class="list-card-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span style="font-size:10px;color:#38bdf8;font-weight:900;">${noStr}</span>
+              <span style="font-size:13px;font-weight:900;color:#fff;">${u.username}</span>
+              <span class="online-dot ${on ? 'is-online' : 'is-offline'}">${on ? '🟢 Online' : '⚫ Çevrimdışı'}</span>
+              ${u.isGold ? '<span class="badge-gold">GOLD</span>' : ''}
+              <span class="badge-role">${badgeLabel}</span>
+              ${u.maintBypass && !targetIsMain ? '<span class="badge-role" style="color:#34d399;">🔑 Bakım İzinli</span>' : ''}
+              ${u.banned ? '<span class="badge-role" style="color:#fda4af;border-color:#e11d48;background:rgba(225,29,72,0.2);">BANLI</span>' : ''}
+            </div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:3px;">
+              Puan: <strong style="color:#fcd34d;">${formatBigNumber(u.points)} 🪙</strong> •
+              Lv.<strong style="color:#67e8f9;">${getUserEffectiveLevel(u)}</strong> (${getRankTitle(u)}) •
+              Rekor: <strong>${u.bestFloor}. Kat</strong>
+            </div>
+          </div>
+        </div>
+        <div class="small-actions">
+          ${perms.canRename ? `<button data-adm="rename" data-u="${u.username}" type="button" class="btn act-btn act-sky">✏️ İsim Değiştir</button>` : ''}
+          ${perms.canPoints ? `
+            <button data-adm="setPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-green">💰 Puan</button>
+            <button data-adm="resetPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn">0 Puan</button>
+          ` : ''}
+          ${perms.canLevel ? `
+            <button data-adm="setLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🎖️ Seviye</button>
+            <button data-adm="resetLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn">Lv.1</button>
+          ` : ''}
+          ${perms.canGold ? `
+            <button data-adm="toggleGold" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-gold">${u.isGold ? 'GOLD Al' : '👑 GOLD'}</button>
+          ` : ''}
+          ${perms.isMain && !targetIsMain ? `
+            <button data-adm="customRole" data-u="${u.username}" type="button" class="btn act-btn act-indigo">🛡️ Özel Yetki Ver</button>
+            <button data-adm="toggleMaintBypass" data-u="${u.username}" type="button" class="btn act-btn act-green">${u.maintBypass ? 'Bakım İzni Al' : '🔑 Bakım İzni'}</button>
+          ` : ''}
+          ${perms.canBanDelete ? `
+            <button data-adm="resetPass" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🔑 Şifre Değiştir</button>
+            ${!targetIsMain && !isSelf ? `<button data-adm="toggleBan" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn ${u.banned ? 'act-sky' : 'act-amber'}">${u.banned ? 'Ban Aç' : 'Banla'}</button>` : ''}
+            ${(!targetIsMain && !isSelf) || perms.isMain ? `<button data-adm="delete" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-red">Sil</button>` : ''}
+          ` : ''}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById('btnFilterOnline').addEventListener('click', () => { adminFilterOnlineOnly = !adminFilterOnlineOnly; renderAdminUsers(); });
+
+  document.getElementById('btnAdmCreateUser').addEventListener('click', async () => {
+    if (!currentUser || !getPermissions(currentUser).canCreateUser) return;
+    const u = document.getElementById('admNewUser').value.trim();
+    const pw = document.getElementById('admNewPass').value.trim();
+    if (u.length < 3 || pw.length < 4) { showToast('Ad en az 3, şifre en az 4 karakter olmalı.'); return; }
+    await syncFromCloudIfEnabled(false);
+    if (users.some(x => x.username && x.username.toLowerCase() === u.toLowerCase())) { showToast('Bu kullanıcı adı zaten var!'); return; }
+    const nextNo = users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
+    const nu = {
+      username: u, pass: pw, memberNo: nextNo, banned: false, isGold: false,
+      canMaint: false, maintBypass: false, selectedChar: 'default',
+      ownedChars: ['default'], ownedSkills: [],
+      points: 1000, exp: 0, bestFloor: 0, online: false, lastSeen: 0,
+      upgrades: { superJump: false, megaJump: false }, launches: { super: 1, mega: 0 },
+      autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
+    };
+    users.push(nu);
+    await saveUsers(users, nu);
+    document.getElementById('admNewUser').value = '';
+    document.getElementById('admNewPass').value = '';
+    renderAdminUsers();
+    showToast(`${u} hesabı oluşturuldu!`);
+  });
+
+  document.getElementById('adminUserList').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-adm]');
+    if (!btn || btn.disabled || !currentUser) return;
+    const perms = getPermissions(currentUser);
+    const act = btn.dataset.adm, targetName = btn.dataset.u;
+    const idx = users.findIndex(x => x.username === targetName);
+    if (idx === -1) return;
+    const target = users[idx];
+    const targetIsMain = isMainAdminUser(target);
+    const targetIsStaff = targetIsMain || hasCustomStaffRole(target);
+    const isSelf = target.username === currentUser.username;
+
+    if (!perms.isMain && !isSelf && targetIsStaff) {
+      showToast('Diğer yetkili üyelere sadece Ana Admin müdahale edebilir!');
+      return;
+    }
+
+    if (act === 'rename' && perms.canRename) {
+      const newName = prompt(`${targetName} için yeni kullanıcı adını girin (en az 3 karakter):`, target.username);
+      if (!newName) return;
+      const trimmed = newName.trim();
+      if (trimmed.length < 3) { showToast('Kullanıcı adı en az 3 karakter olmalı.'); return; }
+      if (users.some(x => x !== target && x.username.toLowerCase() === trimmed.toLowerCase())) {
+        showToast('Bu kullanıcı adı zaten kullanımda!');
+        return;
+      }
+      const oldName = target.username;
+      target.username = trimmed;
+      if (targetIsMain) target.isMainAdmin = true;
+      await deleteUserFromCloud(oldName);
+      await saveUsers(users, target);
+      if (currentUser === target) setSessionUsername(trimmed);
+      syncHud(); renderAdminUsers();
+      showToast(`Kullanıcı adı "${trimmed}" olarak güncellendi!`);
+      return;
+    } else if (act === 'customRole' && perms.isMain && !targetIsMain) {
+      openCustomRoleModal(target);
+      return;
+    } else if (act === 'setPts' && perms.canPoints) {
+      const val = prompt(`${targetName} için eklenecek puanı girin (Örn: 11m, 5 katrilyon, 10 desilyon veya -5m):`, '11m');
+      if (val === null) return;
+      const num = parseBigNumberInput(val);
+      if (!Number.isFinite(num)) {
+        showToast('Geçersiz puan formatı! Örn: 11m, 500k, 2 katrilyon');
+        return;
+      }
+      target.points = Math.max(0, (target.points || 0) + num);
+      await saveUsers(users, target);
+      syncHud();
+      renderAdminUsers();
+      showToast(`${targetName} hesabına ${num >= 0 ? '+' : ''}${formatBigNumber(num)} puan uygulandı!`);
+      return;
+    } else if (act === 'resetPts' && perms.canPoints) {
+      target.points = 0;
+    } else if (act === 'setLv' && perms.canLevel) {
+      const val = prompt(`${targetName} için hedef seviyeyi girin (1 - 250):`, String(getUserEffectiveLevel(target)));
+      if (val === null) return;
+      target.manualLevel = Math.max(1, Math.min(250, parseInt(val.trim(), 10) || 1));
+    } else if (act === 'resetLv' && perms.canLevel) {
+      target.manualLevel = 1;
+      target.exp = 0;
+    } else if (act === 'toggleGold' && perms.canGold) {
+      target.isGold = !target.isGold;
+    } else if (act === 'toggleMaintBypass' && perms.isMain && !targetIsMain) {
+      target.maintBypass = !target.maintBypass;
+      await saveMaintenanceState(`${currentUser.username}, ${targetName} bakım giriş iznini ${target.maintBypass ? 'AÇTI' : 'KAPATTI'}.`);
+    } else if (act === 'resetPass' && perms.canBanDelete) {
+      const np = prompt(`${targetName} için yeni şifreyi girin:`, '1234');
+      if (!np || np.trim().length < 4) { showToast('Şifre en az 4 karakter olmalı.'); return; }
+      target.pass = np.trim();
+      showToast(`${targetName} şifresi güncellendi.`);
+    } else if (act === 'toggleBan' && perms.canBanDelete && !targetIsMain && !isSelf) {
+      target.banned = !target.banned;
+    } else if (act === 'delete' && perms.canBanDelete) {
+      if (targetIsMain && !confirm('DİKKAT: Ana Admin hesabını silmek üzeresin! Emin misin?')) return;
+      users.splice(idx, 1);
+      await deleteUserFromCloud(targetName);
+      if (target === currentUser) {
+        currentUser = null;
+        setSessionUsername(null);
+        document.getElementById('adminModal').classList.add('hidden');
+        appView.classList.add('hidden');
+        authView.classList.remove('hidden');
+        showToast('Hesabın silindi.');
+        return;
+      }
+      await saveUsers(users);
+      syncHud(); renderAdminUsers();
+      showToast('Hesap silindi.');
+      return;
+    }
+
+    await saveUsers(users, target);
+    syncHud();
+    renderAdminUsers();
+    if (act !== 'resetPass') showToast('Kullanıcı güncellendi.');
+  });
+
+  document.getElementById('btnAdmin').addEventListener('click', async () => {
+    if (!currentUser) return;
+    const perms = getPermissions(currentUser);
+    if (!perms.isStaff) return;
+    adminFilterOnlineOnly = false;
+    await syncFromCloudIfEnabled(perms.canInbox);
+    renderAdminUsers();
+    document.getElementById('adminModal').classList.remove('hidden');
+  });
+  document.getElementById('btnRefreshAdmin').addEventListener('click', async () => {
+    const perms = getPermissions(currentUser);
+    await syncFromCloudIfEnabled(perms.canInbox);
+    renderAdminUsers();
+    showToast('Liste güncellendi.');
+  });
+  document.getElementById('closeAdminBtn').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
+
+  // --- Multiplayer ---
+  const MP_COLORS = ['#38bdf8', '#f43f5e', '#10b981', '#facc15', '#c084fc', '#fb923c', '#2dd4bf', '#f472b6'];
+  const mpModal = document.getElementById('mpModal');
+  const mpState = { roomId: null, roomData: null, inMatch: false, lastEventTs: 0 };
+
+  async function saveRoomToCloud(room) {
+    if (!room || !room.id) return;
+    try { localStorage.setItem('buz_kulesi_mp_room_' + room.id, JSON.stringify(room)); } catch {}
+    if (!CLOUD_ENABLED) return;
+    try {
+      await fetch(`${FS_BASE}/buz_kulesi_rooms/${room.id}?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(room) } } })
+      });
+    } catch {}
+  }
+
+  async function fetchAllRooms() {
+    const list = [];
+    if (CLOUD_ENABLED) {
+      try {
+        const res = await fetch(`${FS_BASE}/buz_kulesi_rooms?pageSize=25&key=${FIREBASE_CONFIG.apiKey}`);
+        if (res.ok) {
+          const data = await res.json();
+          for (const d of (data.documents || [])) {
+            const raw = d?.fields?.payload?.stringValue;
+            if (raw) {
+              try {
+                const r = JSON.parse(raw);
+                if (r && r.players && r.players.length > 0 && (Date.now() - (r.updatedAt || 0) < 1800000)) list.push(r);
+              } catch {}
+            }
+          }
+          return list;
+        }
+      } catch {}
+    }
+    return list;
+  }
+
+  async function fetchRoomById(id) {
+    if (!id) return null;
+    if (CLOUD_ENABLED) {
+      try {
+        const res = await fetch(`${FS_BASE}/buz_kulesi_rooms/${encodeURIComponent(id)}?key=${FIREBASE_CONFIG.apiKey}`);
+        if (res.ok) {
+          const d = await res.json();
+          const raw = d?.fields?.payload?.stringValue;
+          if (raw) return JSON.parse(raw);
+        }
+      } catch {}
+    }
+    try { const local = localStorage.getItem('buz_kulesi_mp_room_' + id); if (local) return JSON.parse(local); } catch {}
+    return null;
+  }
+
+  function renderMpLobby(rooms) {
+    const box = document.getElementById('mpRoomList');
+    box.innerHTML = '';
+    if (!rooms || rooms.length === 0) {
+      box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:12px;">Şu an açık oda yok. Yeni bir oda kurabilirsin!</div>';
+      return;
+    }
+    rooms.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'list-card';
+      card.innerHTML = `
+        <div class="list-card-row">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#fff;">Oda #${r.id} ${r.password ? '🔒' : '🔓'} • <span style="color:#67e8f9;">${r.players.length}/8 Oyuncu</span></div>
+            <div style="font-size:11px;color:#94a3b8;">Kurucu: ${r.host} • Durum: ${r.status === 'playing' ? '🔥 Yarışmada' : '⏳ Bekliyor'}</div>
+          </div>
+          <button data-join-room="${r.id}" data-has-pass="${r.password ? '1' : '0'}" type="button" ${r.players.length >= 8 || r.status === 'playing' ? 'disabled' : ''} class="btn act-btn act-green">Katıl</button>
+        </div>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  function renderMpActiveRoom() {
+    const r = mpState.roomData;
+    if (!r || !currentUser) return;
+    document.getElementById('mpLobbyView').classList.add('hidden');
+    document.getElementById('mpRoomView').classList.remove('hidden');
+
+    document.getElementById('roomCodeDisplay').textContent = r.id;
+    document.getElementById('roomLockBadge').textContent = r.password ? `(Şifre: ${r.password})` : '(Şifresiz)';
+    document.getElementById('roomHostDisplay').textContent = r.host;
+    document.getElementById('roomPlayerCount').textContent = `${r.players.length}/8`;
+
+    const me = r.players.find(p => p.username === currentUser.username);
+    const picker = document.getElementById('mpColorPicker');
+    picker.innerHTML = '';
+    MP_COLORS.forEach(c => {
+      const taken = r.players.some(p => p.color === c && p.username !== currentUser.username);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = `width:22px;height:22px;border-radius:50%;background:${c};border:${me?.color === c ? '3px solid #fff' : '1px solid #334155'};opacity:${taken ? '0.25' : '1'};cursor:${taken ? 'not-allowed' : 'pointer'};`;
+      b.disabled = taken;
+      b.addEventListener('click', async () => {
+        if (!me) return;
+        me.color = c;
+        r.updatedAt = Date.now();
+        await saveRoomToCloud(r);
+        renderMpActiveRoom();
+      });
+      picker.appendChild(b);
+    });
+
+    const teamA = document.getElementById('teamAList');
+    const teamB = document.getElementById('teamBList');
+    teamA.innerHTML = ''; teamB.innerHTML = '';
+
+    r.players.forEach(p => {
+      const isAdm = p.isMainAdmin === true;
+      const chEmoji = CHARACTERS[p.charId]?.emoji || '🧊';
+      const slot = document.createElement('div');
+      slot.className = `mp-slot ${isAdm ? 'admin-blink' : ''}`;
+      slot.innerHTML = `
+        <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+          <span class="color-dot" style="background:${p.color};"></span>
+          <span style="font-weight:800;color:${isAdm ? '#fde047' : '#fff'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            ${isAdm ? '💡👑 ' : ''}${chEmoji} ${p.username}
+          </span>
+        </div>
+        <span style="font-size:10px;font-weight:900;color:${p.username === r.host ? '#38bdf8' : p.ready ? '#34d399' : '#fca5a5'};">
+          ${p.username === r.host ? 'KURUCU' : p.ready ? 'HAZIR ✓' : 'BEKLİYOR'}
+        </span>
+      `;
+      if (p.team === 'B') teamB.appendChild(slot);
+      else teamA.appendChild(slot);
+    });
+
+    const isHost = r.host === currentUser.username;
+    const others = r.players.filter(p => p.username !== r.host);
+    const allOthersReady = others.every(p => p.ready);
+    const hasAtLeast2 = r.players.length >= 2;
+
+    const readyBtn = document.getElementById('btnMpReady');
+    const startBtn = document.getElementById('btnMpStart');
+    const note = document.getElementById('mpStatusNote');
+
+    if (isHost) {
+      readyBtn.classList.add('hidden');
+      startBtn.classList.remove('hidden');
+      startBtn.disabled = !hasAtLeast2 || !allOthersReady;
+      note.textContent = !hasAtLeast2
+        ? 'Başlatmak için odaya en az 1 oyuncu daha gelmeli.'
+        : !allOthersReady
+        ? 'Odaya gelen tüm oyuncular "Hazırım" butonuna basmadan başlatamazsın!'
+        : 'Tüm oyuncular hazır! Yarışmayı başlatabilirsin.';
+    } else {
+      startBtn.classList.add('hidden');
+      readyBtn.classList.remove('hidden');
+      readyBtn.textContent = me?.ready ? '❌ Hazır İptal' : '✅ Hazırım';
+      readyBtn.className = me?.ready ? 'btn act-amber' : 'btn btn-emerald';
+      readyBtn.style.flex = '1';
+      note.textContent = 'Oda kurucusunun oyunu başlatması bekleniyor...';
+    }
+  }
+
+  async function joinMpRoom(roomId, passInput = '') {
+    if (!currentUser) return;
+    const r = await fetchRoomById(roomId);
+    if (!r) { showToast('Oda bulunamadı!'); return; }
+    if (r.password && r.password !== passInput) { showToast('Oda şifresi hatalı!'); return; }
+    const existing = r.players.find(p => p.username === currentUser.username);
+    if (!existing) {
+      if (r.players.length >= 8) { showToast('Oda dolu (Max 8 kişi)!'); return; }
+      if (r.status === 'playing') { showToast('Bu odada yarışma zaten başlamış!'); return; }
+      const usedColors = new Set(r.players.map(p => p.color));
+      const freeColor = MP_COLORS.find(c => !usedColors.has(c)) || MP_COLORS[0];
+      const countA = r.players.filter(p => p.team === 'A').length;
+      const countB = r.players.filter(p => p.team === 'B').length;
+      r.players.push({
+        username: currentUser.username,
+        isMainAdmin: isMainAdminUser(currentUser),
+        charId: currentUser.selectedChar || 'default',
+        team: countA <= countB ? 'A' : 'B',
+        color: freeColor,
+        ready: false,
+        floor: 0,
+        x: 180,
+        alive: true
+      });
+    }
+    r.updatedAt = Date.now();
+    mpState.roomId = r.id;
+    mpState.roomData = r;
+    await saveRoomToCloud(r);
+    renderMpActiveRoom();
+  }
+
+  async function leaveMpRoomSilent() {
+    if (!mpState.roomId || !currentUser) return;
+    const r = await fetchRoomById(mpState.roomId);
+    if (r) {
+      r.players = r.players.filter(p => p.username !== currentUser.username);
+      if (r.players.length > 0 && r.host === currentUser.username) r.host = r.players[0].username;
+      r.updatedAt = Date.now();
+      await saveRoomToCloud(r);
+    }
+    mpState.roomId = null; mpState.roomData = null; mpState.inMatch = false;
+    document.getElementById('mpLiveHud').classList.add('hidden');
+    syncHud();
+  }
+
+  document.getElementById('btnMultiplayer').addEventListener('click', async () => {
+    mpModal.classList.remove('hidden');
+    if (mpState.roomId && mpState.roomData) renderMpActiveRoom();
+    else {
+      document.getElementById('mpRoomView').classList.add('hidden');
+      document.getElementById('mpLobbyView').classList.remove('hidden');
+      renderMpLobby(await fetchAllRooms());
+    }
+  });
+  document.getElementById('closeMpBtn').addEventListener('click', () => mpModal.classList.add('hidden'));
+  document.getElementById('btnRefreshRooms').addEventListener('click', async () => { renderMpLobby(await fetchAllRooms()); showToast('Odalar yenilendi.'); });
+
+  document.getElementById('btnCreateRoom').addEventListener('click', async () => {
+    if (!currentUser) return;
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const pw = document.getElementById('mpCreatePass').value.trim();
+    const room = {
+      id: code, host: currentUser.username, password: pw, status: 'waiting',
+      updatedAt: Date.now(), actionEvent: null,
+      players: [{
+        username: currentUser.username, isMainAdmin: isMainAdminUser(currentUser),
+        charId: currentUser.selectedChar || 'default', team: 'A', color: MP_COLORS[0],
+        ready: true, floor: 0, x: 180, alive: true
+      }]
+    };
+    mpState.roomId = code; mpState.roomData = room;
+    await saveRoomToCloud(room);
+    renderMpActiveRoom();
+    showToast(`Oda #${code} kuruldu!`);
+  });
+
+  document.getElementById('btnJoinRoomById').addEventListener('click', () => {
+    const id = document.getElementById('mpJoinId').value.trim();
+    const pw = document.getElementById('mpJoinPass').value.trim();
+    if (!id) { showToast('Oda numarası girin.'); return; }
+    joinMpRoom(id, pw);
+  });
+
+  document.getElementById('mpRoomList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-join-room]');
+    if (!btn || btn.disabled) return;
+    const id = btn.dataset.joinRoom;
+    const pw = btn.dataset.hasPass === '1' ? (prompt(`Oda #${id} şifresini girin:`) || '') : '';
+    joinMpRoom(id, pw);
+  });
+
+  document.getElementById('btnJoinTeamA').addEventListener('click', async () => {
+    const r = mpState.roomData; const me = r?.players.find(p => p.username === currentUser.username);
+    if (!me) return; me.team = 'A'; r.updatedAt = Date.now(); await saveRoomToCloud(r); renderMpActiveRoom();
+  });
+  document.getElementById('btnJoinTeamB').addEventListener('click', async () => {
+    const r = mpState.roomData; const me = r?.players.find(p => p.username === currentUser.username);
+    if (!me) return; me.team = 'B'; r.updatedAt = Date.now(); await saveRoomToCloud(r); renderMpActiveRoom();
+  });
+  document.getElementById('btnMpReady').addEventListener('click', async () => {
+    const r = mpState.roomData; const me = r?.players.find(p => p.username === currentUser.username);
+    if (!me) return; me.ready = !me.ready; r.updatedAt = Date.now(); await saveRoomToCloud(r); renderMpActiveRoom();
+  });
+  document.getElementById('btnLeaveRoom').addEventListener('click', async () => {
+    await leaveMpRoomSilent();
+    document.getElementById('mpRoomView').classList.add('hidden');
+    document.getElementById('mpLobbyView').classList.remove('hidden');
+    renderMpLobby(await fetchAllRooms());
+  });
+
+  function beginMultiplayerMatch(room) {
+    mpState.roomData = room; mpState.inMatch = true;
+    mpModal.classList.add('hidden');
+    startRun();
+    showToast(`⚔️ Oda #${room.id} Yarışması Başladı!`);
+  }
+
+  document.getElementById('btnMpStart').addEventListener('click', async () => {
+    const r = mpState.roomData;
+    if (!r || r.host !== currentUser.username) return;
+    const others = r.players.filter(p => p.username !== r.host);
+    if (r.players.length < 2 || !others.every(p => p.ready)) {
+      showToast('Tüm oyuncular hazır olmadan başlatamazsın!');
+      return;
+    }
+    r.status = 'playing';
+    r.players.forEach(p => { p.floor = 0; p.alive = true; });
+    r.updatedAt = Date.now();
+    await saveRoomToCloud(r);
+    beginMultiplayerMatch(r);
+  });
+
+  async function sendMpAction(type) {
+    if (!mpState.inMatch || !mpState.roomData || !currentUser) return;
+    const r = mpState.roomData;
+    r.actionEvent = { type, by: currentUser.username, ts: Date.now() };
+    r.updatedAt = Date.now();
+    await saveRoomToCloud(r);
+  }
+
+  function handleIncomingMpAction(ev) {
+    if (!ev || ev.ts <= mpState.lastEventTs) return;
+    mpState.lastEventTs = ev.ts;
+    if (!currentUser || ev.by === currentUser.username) return;
+    if (game.shieldTime > 0) {
+      showToast(`🛡️ Elektrik Kalkanı ${ev.by} saldırısını engelledi!`);
+      return;
+    }
+    if (ev.type === 'lightning') {
+      game.stunTime = 5;
+      showToast(`⚡ ${ev.by} Yıldırım attı! 5 saniye sersemledin!`);
+    } else if (ev.type === 'hammer') {
+      let broken = 0;
+      for (const pl of game.platforms) {
+        if (pl.floor > game.floor && pl.floor <= game.floor + 5 && !pl.broken && pl.floor % 10 !== 0) {
+          pl.broken = true; broken++;
+          if (broken >= 2) break;
+        }
+      }
+      sfx.play('hammer');
+      showToast(`⚠️ ${ev.by} çekiç kullandı! Önündeki taşlar kırıldı!`);
+    }
+  }
+
+  async function triggerHammer() {
+    if (!mpState.inMatch || !game.running || !currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    if (!isGold && (currentUser.hammers || 0) <= 0) { showToast('Çekiç hakkın yok!'); return; }
+    if (!isGold) { currentUser.hammers--; saveUsers(users, currentUser); }
+    sfx.play('hammer');
+    await sendMpAction('hammer');
+    syncHud();
+    showToast('🔨 ÇEKİÇ VURULDU! Rakiplerin taşları kırıldı!');
+  }
+
+  // --- Game Engine ---
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const lollipopHud = document.getElementById('lollipopHud');
+  const stoneBanner = document.getElementById('stoneBanner');
+
+  const game = {
+    running: false, autoJumpOn: false, w: 360, h: 480, wallW: 18,
+    camY: 0, autoScrollSpeed: 0, floor: 0, earnedPoints: 0,
+    combo: 0, comboTimer: 0,
+    lollipopTime: 0, lollipopTrail: 0, bigStoneTime: 0,
+    skill1Cd: 0, skill2Cd: 0,
+    shieldTime: 0, speedBoostTime: 0, ironSkinTime: 0, stunTime: 0,
+    airJumpsLeft: 1,
+    platforms: [], coins: [], particles: [], snow: [],
+    highestPlatformFloor: 0,
+    player: { x: 180, y: 0, vx: 0, vy: 0, r: 15, onGround: false, facing: 1 },
+    keys: { left: false, right: false, jump: false }
+  };
+
+  function destroyNearbyObstacles(count) {
+    let cleared = 0;
+    for (const pl of game.platforms) {
+      if (pl.floor > game.floor && pl.floor <= game.floor + 8 && pl.vx !== 0) {
+        pl.vx = 0;
+        pl.spec = { ...pl.spec, color: '#fbbf24' };
+        cleared++;
+        for (let i = 0; i < 8; i++) {
+          game.particles.push({ x: pl.x + pl.w / 2, y: pl.y, vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 140, life: 0.45, color: '#f97316' });
+        }
+        if (cleared >= count) break;
+      }
+    }
+    return cleared;
+  }
+
+  function activateSkill1() {
+    if (!game.running || game.skill1Cd > 0) return;
+    const ch = getActiveChar();
+    if (!userHasSkill(ch.skill1.id)) { showToast('Bu yeteneği önce marketten açmalısın!'); return; }
+    game.skill1Cd = ch.skill1.cd;
+    sfx.play('skill');
+    if (ch.id === 'pikachu') {
+      sendMpAction('lightning');
+      game.player.vy = Math.min(game.player.vy, -640);
+      showToast('⚡ YILDIRIM! Rakipler 5 saniye sersemletildi!');
+    } else if (ch.id === 'gorilla') {
+      const c = destroyNearbyObstacles(3);
+      game.player.vy = Math.min(game.player.vy, -620);
+      showToast(`👊 DEV YUMRUK! ${c} engel parçalandı!`);
+    } else if (ch.id === 'rabbit') {
+      game.speedBoostTime = 4;
+      showToast('💨 SÜPER HIZ aktif (4 saniye)!');
+    } else if (ch.id === 'dragon') {
+      const c = destroyNearbyObstacles(4);
+      game.player.vy = Math.min(game.player.vy, -680);
+      showToast(`🔥 ALEV TOPU! ${c} engel yok edildi!`);
+    }
+    syncHud();
+  }
+
+  function activateSkill2() {
+    if (!game.running || game.skill2Cd > 0) return;
+    const ch = getActiveChar();
+    if (!userHasSkill(ch.skill2.id)) { showToast('Bu yeteneği önce marketten açmalısın!'); return; }
+    game.skill2Cd = ch.skill2.cd;
+    sfx.play('skill');
+    if (ch.id === 'pikachu') {
+      game.shieldTime = 3;
+      showToast('🛡️ ELEKTRİK KALKANI aktif (3 saniye)!');
+    } else if (ch.id === 'gorilla') {
+      game.ironSkinTime = 5;
+      showToast('🛡️ DEMİR DERİ aktif (5 saniye)!');
+    } else if (ch.id === 'rabbit') {
+      game.player.facing *= -1;
+      game.player.vx = game.player.facing * 430;
+      game.player.vy = -560;
+      showToast('🔄 HAVADA YÖN DEĞİŞTİRİLDİ!');
+    } else if (ch.id === 'dragon') {
+      destroyNearbyObstacles(10);
+      ensurePlatformsUpTo(game.floor + 40);
+      game.player.vy = -920;
+      showToast('💥 ATEŞ PATLAMASI! Çevredeki tüm engeller temizlendi!');
+    }
+    syncHud();
+  }
+
+  function initSnow() {
+    game.snow = Array.from({ length: 28 }, () => ({
+      x: Math.random() * game.w, y: Math.random() * game.h, r: 1 + Math.random() * 2, s: 15 + Math.random() * 25
+    }));
+  }
+
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = window.devicePixelRatio || 1;
+    const targetW = Math.min(540, rect.width);
+    const targetH = rect.height;
+    canvas.style.width = `${targetW}px`; canvas.style.height = `${targetH}px`;
+    canvas.width = Math.floor(targetW * dpr); canvas.height = Math.floor(targetH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    game.w = targetW; game.h = targetH;
+    initSnow();
+  }
+
+  function makePlatform(floorNum) {
+    if (floorNum === 0) {
+      return { floor: 0, x: game.wallW, y: 0, baseW: game.w - game.wallW * 2, w: game.w - game.wallW * 2, h: 16, vx: 0, broken: false, spec: getStoneSpec(0) };
+    }
+    const spec = getStoneSpec(floorNum);
+    const minW = Math.max(76, 140 - Math.floor(floorNum / 25) * 3);
+    const maxW = Math.max(minW + 24, 198 - Math.floor(floorNum / 25) * 4);
+    const baseW = Math.floor(minW + Math.random() * (maxW - minW));
+    const x = game.wallW + Math.floor(Math.random() * Math.max(10, game.w - game.wallW * 2 - baseW));
+    const moving = (floorNum > 15 && Math.random() < 0.22) || spec.effect === 'meteor' || spec.effect === 'wind';
+    return { floor: floorNum, x, y: -floorNum * 76, baseW, w: baseW, h: 14, vx: moving ? (Math.random() < 0.5 ? 75 : -75) : 0, broken: false, spec };
+  }
+
+  function ensurePlatformsUpTo(targetFloor) {
+    while (game.highestPlatformFloor < targetFloor) {
+      game.highestPlatformFloor++;
+      const np = makePlatform(game.highestPlatformFloor);
+      game.platforms.push(np);
+      if (Math.random() < 0.48) game.coins.push({ x: np.x + np.w / 2, y: np.y - 18, taken: false });
+    }
+  }
+
+  function updateStoneBanner(floorNum) {
+    const spec = getStoneSpec(floorNum);
+    stoneBanner.textContent = floorNum === 0
+      ? 'Bölüm 1 • Standart Taş (1.0x HP)'
+      : `Bölüm ${spec.chapter} • ${spec.name} (${spec.hpMult.toFixed(1)}x HP)`;
+    stoneBanner.style.borderColor = spec.color;
+  }
+
+  function resetGameToIdle() {
+    game.running = false;
+    game.lollipopTime = 0; game.bigStoneTime = 0;
+    game.skill1Cd = 0; game.skill2Cd = 0;
+    game.shieldTime = 0; game.speedBoostTime = 0; game.ironSkinTime = 0; game.stunTime = 0;
+    game.airJumpsLeft = userHasSkill('pika_p') && getActiveChar().id === 'pikachu' ? 1 : 0;
+    game.camY = -game.h + 90;
+    game.floor = 0; game.earnedPoints = 0; game.combo = 0; game.comboTimer = 0;
+    game.platforms = []; game.coins = []; game.particles = [];
+    for (let i = 0; i <= 35; i++) {
+      const p = makePlatform(i);
+      game.platforms.push(p);
+      if (i > 0 && Math.random() < 0.45) game.coins.push({ x: p.x + p.w / 2, y: p.y - 18, taken: false });
+    }
+    game.highestPlatformFloor = 35;
+    game.player = { x: game.w / 2, y: -15, vx: 0, vy: 0, r: 15, onGround: true, facing: 1 };
+    document.getElementById('hudFloor').textContent = '0';
+    document.getElementById('ovStats').classList.add('hidden');
+    document.getElementById('reviveRunBtn').classList.add('hidden');
+    document.getElementById('ovTitle').textContent = 'Tırmanışa Hazır Mısın?';
+    document.getElementById('startRunBtn').textContent = '🚀 Oyunu Başlat';
+    document.getElementById('gameOverlay').classList.remove('hidden');
+    updateStoneBanner(0);
+    syncHud();
+    syncLollipopHud();
+  }
+
+  function startRun() {
+    sfx.init();
+    resetGameToIdle();
+    game.running = true;
+    game.autoScrollSpeed = 0;
+    document.getElementById('gameOverlay').classList.add('hidden');
+    syncHud();
+  }
+
+  function reviveRun() {
+    if (!currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    if (!isGold && (currentUser.revives || 0) <= 0) return;
+    if (!isGold) { currentUser.revives--; saveUsers(users, currentUser); }
+    const safePlat = game.platforms.find(pl => !pl.broken && pl.floor >= Math.max(0, game.floor - 1)) || makePlatform(game.floor);
+    if (!game.platforms.includes(safePlat)) game.platforms.push(safePlat);
+    game.player.x = safePlat.x + safePlat.w / 2;
+    game.player.y = safePlat.y - game.player.r - 4;
+    game.player.vx = 0; game.player.vy = -480;
+    game.camY = game.player.y - game.h * 0.55;
+    game.running = true;
+    document.getElementById('gameOverlay').classList.add('hidden');
+    sfx.play('launch');
+    syncHud();
+    showToast('💖 Canlandırıldın! Tırmanış devam ediyor!');
+  }
+
+  function syncLollipopHud() {
+    const parts = [];
+    if (game.lollipopTime > 0) parts.push(`🍭 Lolipop: ${Math.ceil(game.lollipopTime)}sn`);
+    if (game.bigStoneTime > 0) parts.push(`🪨 Büyük Taş: ${Math.ceil(game.bigStoneTime)}sn`);
+    if (game.shieldTime > 0) parts.push(`🛡️ Kalkan: ${Math.ceil(game.shieldTime)}sn`);
+    if (game.speedBoostTime > 0) parts.push(`💨 Hız: ${Math.ceil(game.speedBoostTime)}sn`);
+    if (game.stunTime > 0) parts.push(`⚡ Sersemledi: ${Math.ceil(game.stunTime)}sn`);
+    const label = parts.join(' | ');
+    lollipopHud.textContent = label;
+    lollipopHud.classList.toggle('hidden', !label);
+  }
+
+  function lollipopSpeed() { return Math.max(200, (game.w - 2 * (game.wallW + game.player.r)) / 0.68); }
+
+  function scatterLollipopStars(x, y, count, direction) {
+    for (let index = 0; index < count; index++) {
+      game.particles.push({
+        x, y, vx: direction * (25 + Math.random() * 135), vy: (Math.random() - 0.5) * 230,
+        life: 0.3 + Math.random() * 0.24, size: 2 + Math.random() * 5,
+        angle: Math.random() * Math.PI, color: LOLLIPOP_COLORS[index % LOLLIPOP_COLORS.length]
+      });
+    }
+  }
+
+  function activateLollipop() {
+    if (!game.running || !currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    if (!isGold && (currentUser.lollipops || 0) <= 0) { showToast('Lolipop hakkın yok!'); return; }
+    if (!isGold) { currentUser.lollipops--; saveUsers(users, currentUser); }
+    const player = game.player;
+    game.lollipopTime = LOLLIPOP_SECONDS; game.lollipopTrail = 0;
+    player.vx = player.facing * lollipopSpeed();
+    player.vy = Math.min(player.vy, -580);
+    player.onGround = false;
+    scatterLollipopStars(player.x, player.y, 12, -player.facing);
+    syncLollipopHud(); syncHud();
+  }
+
+  function activateBigStone() {
+    if (!game.running || !currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    if (!isGold && (currentUser.bigStones || 0) <= 0) { showToast('Taş Büyütme hakkın yok!'); return; }
+    if (!isGold) { currentUser.bigStones--; saveUsers(users, currentUser); }
+    game.bigStoneTime = 15;
+    sfx.play('coin');
+    syncLollipopHud(); syncHud();
+    showToast('🪨 Tüm taşlar 15 saniye boyunca büyütüldü!');
+  }
+
+  function triggerJump() {
+    if (!game.running || game.stunTime > 0) return;
+    const p = game.player;
+    const ch = getActiveChar();
+
+    if (!p.onGround) {
+      if (ch.id === 'pikachu' && userHasSkill('pika_p') && game.airJumpsLeft > 0) {
+        game.airJumpsLeft--;
+      } else {
+        return;
+      }
+    }
+
+    let mult = 1.0;
+    if (currentUser?.isGold || currentUser?.upgrades?.superJump) mult += 0.22;
+    if (currentUser?.isGold || currentUser?.upgrades?.megaJump) mult += 0.45;
+    if (ch.id === 'gorilla' && userHasSkill('gor_p')) mult += 0.20;
+    if (ch.id === 'dragon' && userHasSkill('drg_p')) mult += 0.15;
+
+    p.vy = -(560 * mult + Math.min(220, Math.abs(p.vx) * 0.48));
+    if (ch.id === 'rabbit' && userHasSkill('rab_p')) p.vx *= 1.28;
+    p.onGround = false;
+    sfx.play('jump');
+    for (let i = 0; i < 6; i++) {
+      game.particles.push({ x: p.x, y: p.y + p.r, vx: (Math.random() - 0.5) * 120, vy: Math.random() * 60, life: 0.35, color: ch.color });
+    }
+  }
+
+  function triggerLaunch() {
+    if (!game.running || !currentUser) return;
+    const isGold = Boolean(currentUser.isGold);
+    let power = 0, label = '';
+    if (isGold) { power = 1580; label = '👑 GOLD MEGA FIRLATMA!'; }
+    else if ((currentUser.launches?.mega || 0) > 0) { currentUser.launches.mega--; power = 1580; label = '🔥 MEGA FIRLATMA!'; }
+    else if ((currentUser.launches?.super || 0) > 0) { currentUser.launches.super--; power = 1120; label = '🚀 SÜPER FIRLATMA!'; }
+    else { showToast('Fırlatma hakkın yok! Marketten al.'); return; }
+
+    const projectedFloor = Math.max(game.floor, Math.ceil(-game.player.y / 76)) + 55;
+    ensurePlatformsUpTo(projectedFloor);
+
+    game.player.vy = -power;
+    game.player.onGround = false;
+    sfx.play('launch');
+    showToast(label);
+    if (!isGold) saveUsers(users, currentUser);
+    syncHud();
+  }
+
+  function endRun() {
+    game.running = false;
+    game.lollipopTime = 0; game.bigStoneTime = 0;
+    syncLollipopHud();
+    sfx.play('gameover');
+
+    const earned = Math.floor(game.earnedPoints);
+    if (currentUser) {
+      currentUser.points += earned;
+      currentUser.exp = (currentUser.exp || 0) + earned;
+      if (game.floor > currentUser.bestFloor) currentUser.bestFloor = game.floor;
+      saveUsers(users, currentUser);
+      syncHud();
+    }
+
+    const isGold = Boolean(currentUser?.isGold);
+    const revCount = isGold ? '∞' : (currentUser?.revives || 0);
+    document.getElementById('reviveBtnCount').textContent = revCount;
+    document.getElementById('reviveRunBtn').classList.toggle('hidden', !isGold && (currentUser?.revives || 0) <= 0);
+
+    document.getElementById('ovIcon').textContent = game.floor >= 50 ? '🏆' : '💥';
+    document.getElementById('ovTitle').textContent = game.floor >= 50 ? 'Efsane Tırmanış!' : 'Düştün!';
+    document.getElementById('ovFloor').textContent = `${game.floor}. Kat (${getRankTitle(currentUser)})`;
+    document.getElementById('ovEarned').textContent = `+${formatBigNumber(earned)} 🪙`;
+    document.getElementById('ovStats').classList.remove('hidden');
+    document.getElementById('startRunBtn').textContent = '🔄 Tekrar Oyna';
+    document.getElementById('gameOverlay').classList.remove('hidden');
+    document.getElementById('comboBadge').classList.add('hidden');
+    showAnnouncementIfNew(true);
+  }
+
+  function getActivePointsMultiplier() {
+    const goldMult = currentUser?.isGold ? 10 : 1;
+    const dragonBonus = (getActiveChar().id === 'dragon' && userHasSkill('drg_p')) ? 1.5 : 1;
+    return goldMult * livePointsMult * dragonBonus;
+  }
+
+  function updateGame(dt) {
+    for (const s of game.snow) {
+      s.y += s.s * dt;
+      if (s.y > game.h) { s.y = -4; s.x = Math.random() * game.w; }
+    }
+    if (!game.running) return;
+    const p = game.player;
+    const ch = getActiveChar();
+
+    let hudDirty = false;
+    if (game.skill1Cd > 0) { game.skill1Cd = Math.max(0, game.skill1Cd - dt); hudDirty = true; }
+    if (game.skill2Cd > 0) { game.skill2Cd = Math.max(0, game.skill2Cd - dt); hudDirty = true; }
+    if (game.shieldTime > 0) { game.shieldTime = Math.max(0, game.shieldTime - dt); syncLollipopHud(); }
+    if (game.speedBoostTime > 0) { game.speedBoostTime = Math.max(0, game.speedBoostTime - dt); syncLollipopHud(); }
+    if (game.ironSkinTime > 0) { game.ironSkinTime = Math.max(0, game.ironSkinTime - dt); }
+    if (game.stunTime > 0) { game.stunTime = Math.max(0, game.stunTime - dt); syncLollipopHud(); }
+    if (game.bigStoneTime > 0) { game.bigStoneTime = Math.max(0, game.bigStoneTime - dt); syncLollipopHud(); }
+    if (hudDirty) syncHud();
+
+    const lollipopActive = game.lollipopTime > 0;
+    const speedMult = game.speedBoostTime > 0 ? 1.65 : (ch.id === 'rabbit' ? 1.12 : 1.0);
+    const accel = 1650 * speedMult, maxVx = 390 * speedMult;
+
+    if (game.stunTime > 0) {
+      p.vx *= 0.85;
+    } else if (lollipopActive) {
+      p.vx = p.facing * lollipopSpeed();
+    } else if (game.keys.left) {
+      p.vx = Math.max(-maxVx, p.vx - accel * dt); p.facing = -1;
+    } else if (game.keys.right) {
+      p.vx = Math.min(maxVx, p.vx + accel * dt); p.facing = 1;
+    } else {
+      p.vx *= Math.pow(0.002, dt);
+    }
+
+    if (game.keys.jump && p.onGround) triggerJump();
+
+    const prevY = p.y;
+    p.vy += 1280 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+
+    const currentApproxFloor = Math.max(game.floor, Math.ceil(-p.y / 76));
+    ensurePlatformsUpTo(currentApproxFloor + 35);
+
+    const leftEdge = game.wallW + p.r;
+    const rightEdge = game.w - leftEdge;
+    if (p.x < leftEdge || p.x > rightEdge) {
+      const direction = p.x < leftEdge ? 1 : -1;
+      p.x = direction === 1 ? leftEdge : rightEdge;
+      if (lollipopActive) {
+        if (p.facing !== direction) {
+          p.facing = direction; p.vx = direction * lollipopSpeed();
+          p.vy = Math.min(p.vy, -610);
+          scatterLollipopStars(p.x - direction * p.r, p.y, 16, direction);
+          sfx.play('jump');
+        }
+      } else {
+        p.vx = direction * (Math.abs(p.vx) * 0.88 + 40);
+      }
+    }
+
+    if (lollipopActive) {
+      game.lollipopTrail -= dt;
+      if (game.lollipopTrail <= 0) {
+        scatterLollipopStars(p.x - p.facing * p.r, p.y, 2, -p.facing);
+        game.lollipopTrail = 0.04;
+      }
+      game.lollipopTime = Math.max(0, game.lollipopTime - dt);
+      syncLollipopHud();
+      if (!game.lollipopTime) { p.vx = Math.max(-maxVx, Math.min(maxVx, p.vx)); syncHud(); }
+    }
+
+    const stoneScale = (game.bigStoneTime > 0 ? 1.65 : 1.0) * (game.ironSkinTime > 0 ? 1.25 : 1.0);
+    for (const pl of game.platforms) {
+      if (pl.floor > 0) {
+        pl.w = Math.min(game.w - game.wallW * 2, Math.floor(pl.baseW * stoneScale));
+        if (pl.x + pl.w > game.w - game.wallW) pl.x = Math.max(game.wallW, game.w - game.wallW - pl.w);
+      }
+      if (pl.vx !== 0) {
+        pl.x += pl.vx * dt;
+        if (pl.x < game.wallW) { pl.x = game.wallW; pl.vx = Math.abs(pl.vx); }
+        if (pl.x + pl.w > game.w - game.wallW) { pl.x = game.w - game.wallW - pl.w; pl.vx = -Math.abs(pl.vx); }
+      }
+    }
+
+    p.onGround = false;
+    if (p.vy >= 0) {
+      for (const pl of game.platforms) {
+        if (pl.broken) continue;
+        if (p.x + p.r * 0.6 >= pl.x && p.x - p.r * 0.6 <= pl.x + pl.w) {
+          if (prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
+            p.y = pl.y - p.r; p.vy = 0; p.onGround = true;
+            game.airJumpsLeft = (ch.id === 'pikachu' && userHasSkill('pika_p')) ? 1 : 0;
+
+            const eff = pl.spec?.effect || 'none';
+            if (game.shieldTime <= 0 && game.ironSkinTime <= 0) {
+              if (eff === 'wind' || eff === 'chaos') p.vx += (Math.random() < 0.5 ? -140 : 140);
+            }
+            if (eff === 'bomb' || eff === 'golem' || eff === 'feather') { p.vy = -780; p.onGround = false; }
+            else if (eff === 'teleport' || eff === 'slow_tp') {
+              pl.x = game.wallW + Math.random() * Math.max(10, game.w - game.wallW * 2 - pl.w);
+            }
+
+            const isGold = Boolean(currentUser?.isGold);
+            if (game.autoJumpOn && currentUser && (isGold || (currentUser.autoJumps || 0) > 0)) {
+              if (!isGold) {
+                currentUser.autoJumps--;
+                if (currentUser.autoJumps <= 0) game.autoJumpOn = false;
+                saveUsers(users, currentUser);
+              }
+              syncHud();
+              triggerJump();
+            }
+
+            if (pl.floor > game.floor) {
+              const diff = pl.floor - game.floor;
+              game.floor = pl.floor;
+              updateStoneBanner(game.floor);
+              const mult = getActivePointsMultiplier();
+              const stoneBonus = Math.round((pl.spec?.hpMult || 1) * 10);
+              if (diff >= 2) {
+                game.combo += diff; game.comboTimer = 2.4;
+                const gain = Math.round((diff * 15 + stoneBonus) * mult);
+                game.earnedPoints += gain;
+                sfx.play('combo');
+                const cb = document.getElementById('comboBadge');
+                cb.textContent = `KOMBO x${game.combo}! (+${formatBigNumber(gain)} 🪙)`;
+                cb.classList.remove('hidden');
+              } else {
+                game.earnedPoints += Math.round(stoneBonus * mult);
+              }
+              document.getElementById('hudFloor').textContent = game.floor;
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    if (game.comboTimer > 0) {
+      game.comboTimer -= dt;
+      if (game.comboTimer <= 0) { game.combo = 0; document.getElementById('comboBadge').classList.add('hidden'); }
+    }
+
+    for (const c of game.coins) {
+      if (!c.taken && Math.hypot(c.x - p.x, c.y - p.y) < p.r + 14) {
+        c.taken = true;
+        game.earnedPoints += Math.round(25 * getActivePointsMultiplier());
+        sfx.play('coin');
+        for (let i = 0; i < 6; i++) game.particles.push({ x: c.x, y: c.y, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, life: 0.35, color: '#fbbf24' });
+      }
+    }
+
+    const targetCamY = p.y - game.h * 0.42;
+    if (targetCamY < game.camY) game.camY = targetCamY;
+    if (game.floor >= 5) {
+      game.autoScrollSpeed = Math.min(135, 32 + game.floor * 1.1);
+      game.camY -= game.autoScrollSpeed * dt;
+    }
+
+    const cutY = game.camY + game.h + 350;
+    game.platforms = game.platforms.filter(pl => pl.y < cutY);
+    game.coins = game.coins.filter(c => !c.taken && c.y < cutY);
+
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const pt = game.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+
+    if (p.y - p.r > game.camY + game.h + 24) endRun();
+  }
+
+  function renderGame() {
+    const grad = ctx.createLinearGradient(0, 0, 0, game.h);
+    grad.addColorStop(0, '#061121'); grad.addColorStop(1, '#0d223f');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, game.w, game.h);
+
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+    for (const s of game.snow) { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, game.wallW, game.h);
+    ctx.fillRect(game.w - game.wallW, 0, game.wallW, game.h);
+
+    const brickOffset = ((-game.camY % 32) + 32) % 32;
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    for (let y = brickOffset - 32; y < game.h; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(game.wallW, y);
+      ctx.moveTo(game.w - game.wallW, y); ctx.lineTo(game.w, y); ctx.stroke();
+    }
+
+    ctx.save(); ctx.translate(0, -game.camY);
+
+    for (const pl of game.platforms) {
+      if (pl.broken || pl.y < game.camY - 60 || pl.y > game.camY + game.h + 60) continue;
+      ctx.fillStyle = pl.floor > 0 && pl.floor % 10 === 0 ? '#f59e0b' : (pl.spec?.color || '#38bdf8');
+      ctx.beginPath(); ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(pl.x + 4, pl.y + 2, pl.w - 8, 3);
+      if (pl.floor > 0 && pl.floor % 10 === 0) {
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${pl.floor}. KAT`, pl.x + pl.w / 2, pl.y + pl.h / 2 + 0.5);
+      }
+    }
+
+    for (const c of game.coins) {
+      if (c.taken || c.y < game.camY - 30 || c.y > game.camY + game.h + 30) continue;
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    for (const pt of game.particles) {
+      ctx.fillStyle = pt.color; ctx.globalAlpha = Math.max(0, pt.life * 2);
+      ctx.beginPath();
+      if (pt.size) {
+        for (let point = 0; point < 10; point++) {
+          const angle = pt.angle + pt.life * 5 + point * Math.PI / 5;
+          const radius = pt.size * (point % 2 ? 0.38 : 1);
+          const x = pt.x + Math.cos(angle) * radius;
+          const y = pt.y + Math.sin(angle) * radius;
+          if (point === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      } else { ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); }
+      ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    if (mpState.inMatch && mpState.roomData && currentUser) {
+      for (const op of mpState.roomData.players) {
+        if (op.username === currentUser.username) continue;
+        const opY = -(op.floor || 0) * 76 - 15;
+        const opX = op.x || game.w / 2;
+        if (opY >= game.camY - 50 && opY <= game.camY + game.h + 50) {
+          ctx.globalAlpha = 0.8;
+          ctx.fillStyle = op.color || '#f43f5e';
+          ctx.beginPath(); ctx.arc(opX, opY, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+          ctx.fillText(`${op.username} (${op.floor}K)`, opX, opY - 18);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    const p = game.player;
+    const ch = getActiveChar();
+    const myMp = mpState.inMatch && mpState.roomData ? mpState.roomData.players.find(x => x.username === currentUser?.username) : null;
+    const playerColor = myMp?.color || ch.color;
+
+    if (game.shieldTime > 0 || game.lollipopTime > 0) {
+      ctx.strokeStyle = game.shieldTime > 0 ? '#38bdf8' : '#ffe6a6';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 7, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = playerColor; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ch.emoji, p.x, p.y + 1);
+
+    ctx.restore();
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.keys.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') game.keys.right = true;
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      game.keys.jump = true; if (game.running) triggerJump();
+    }
+    if (e.code === 'KeyE' || e.code === 'ShiftLeft') triggerLaunch();
+    if (e.code === 'Digit1') activateSkill1();
+    if (e.code === 'Digit2') activateSkill2();
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') game.keys.right = false;
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') game.keys.jump = false;
+  });
+
+  function bindHold(el, key) {
+    const start = e => { e.preventDefault(); sfx.init(); game.keys[key] = true; };
+    const stop = e => { e.preventDefault(); game.keys[key] = false; };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointerleave', stop);
+    el.addEventListener('pointercancel', stop);
+  }
+  bindHold(document.getElementById('touchLeft'), 'left');
+  bindHold(document.getElementById('touchRight'), 'right');
+
+  const jumpBtn = document.getElementById('touchJump');
+  jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); game.keys.jump = true; triggerJump(); });
+  jumpBtn.addEventListener('pointerup', () => { game.keys.jump = false; });
+  jumpBtn.addEventListener('pointercancel', () => { game.keys.jump = false; });
+  document.getElementById('touchLaunch').addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); triggerLaunch(); });
+  document.getElementById('btnSkill1').addEventListener('click', activateSkill1);
+  document.getElementById('btnSkill2').addEventListener('click', activateSkill2);
+  document.getElementById('touchLollipop').addEventListener('click', activateLollipop);
+  document.getElementById('touchBigStone').addEventListener('click', activateBigStone);
+  document.getElementById('touchHammer').addEventListener('click', triggerHammer);
+  document.getElementById('touchAutoJump').addEventListener('click', () => {
+    const isGold = Boolean(currentUser?.isGold);
+    if (!currentUser || (!isGold && (currentUser.autoJumps || 0) <= 0)) { showToast('Otomatik zıplama hakkın yok! Marketten al.'); return; }
+    game.autoJumpOn = !game.autoJumpOn;
+    syncHud();
+    showToast(game.autoJumpOn ? '🤖 Otomatik Zıplama AÇIK!' : 'Otomatik Zıplama kapalı.');
+  });
+
+  document.getElementById('startRunBtn').addEventListener('click', () => {
+    mpState.inMatch = false;
+    document.getElementById('mpLiveHud').classList.add('hidden');
+    startRun();
+  });
+  document.getElementById('reviveRunBtn').addEventListener('click', reviveRun);
+  document.getElementById('btnSound').addEventListener('click', () => {
+    sfx.muted = !sfx.muted;
+    document.getElementById('btnSound').textContent = sfx.muted ? '🔇' : '🔊';
+  });
+
+  let lastT = 0, hbTick = 0;
+  function loop(ts) {
+    if (!lastT) lastT = ts;
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    lastT = ts;
+    if (currentUser) {
+      updateGame(dt);
+      renderGame();
+      hbTick += dt;
+      if (hbTick > 5) {
+        hbTick = 0;
+        currentUser.online = true;
+        currentUser.lastSeen = Date.now();
+        saveSingleUserToCloud(currentUser);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  if (CLOUD_ENABLED) {
+    setInterval(async () => {
+      const adminOpen = !document.getElementById('adminModal').classList.contains('hidden');
+      const leaderOpen = !document.getElementById('leaderModal').classList.contains('hidden');
+      const perms = currentUser ? getPermissions(currentUser) : {};
+      await syncFromCloudIfEnabled(adminOpen && Boolean(perms.canInbox));
+      if (adminOpen) renderAdminUsers();
+      if (leaderOpen) document.getElementById('btnLeaders').click();
+      if (!marketModal.classList.contains('hidden')) renderMarket();
+    }, 1500);
+
+    setInterval(async () => {
+      if (document.hidden || !mpState.roomId || !currentUser) return;
+      const freshRoom = await fetchRoomById(mpState.roomId);
+      if (!freshRoom) return;
+      mpState.roomData = freshRoom;
+      if (!mpState.inMatch && freshRoom.status === 'playing') {
+        beginMultiplayerMatch(freshRoom);
+      } else if (!mpState.inMatch && !mpModal.classList.contains('hidden')) {
+        renderMpActiveRoom();
+      } else if (mpState.inMatch) {
+        const me = freshRoom.players.find(p => p.username === currentUser.username);
+        if (me) {
+          me.floor = game.floor; me.x = Math.round(game.player.x); me.alive = game.running;
+          freshRoom.updatedAt = Date.now();
+          await saveRoomToCloud(freshRoom);
+        }
+        if (freshRoom.actionEvent) handleIncomingMpAction(freshRoom.actionEvent);
+        const hud = document.getElementById('mpLiveHud');
+        hud.classList.remove('hidden');
+        hud.innerHTML = `<div style="color:#f472b6;">⚔️ Oda #${freshRoom.id}</div>` +
+          freshRoom.players.map(pl => `<div style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:${pl.color};display:inline-block;"></span><span>${pl.username}: ${pl.floor || 0}K</span></div>`).join('');
+      }
+    }, 3000);
+  }
+
+  window.onload = async () => {
+    await syncFromCloudIfEnabled(false);
+    resizeCanvas();
+    const sName = getSessionUsername();
+    if (sName) {
+      const found = users.find(u => u.username === sName && !u.banned);
+      if (found) enterApp(found);
+    }
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
