@@ -620,8 +620,12 @@
 (() => {
   // --- Firebase Config ---
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyD-PLACEHOLDER-KEY",
-    projectId: "buz-kulesi-pro"
+    apiKey: "AIzaSyDsebY3TCqPmGkhaRPWxl_tOuDgQJpHKko",
+    authDomain: "buz-kulesi.firebaseapp.com",
+    projectId: "buz-kulesi",
+    storageBucket: "buz-kulesi.firebasestorage.app",
+    messagingSenderId: "529914442395",
+    appId: "1:529914442395:web:f449cda41e1af248a14c3e"
   };
   const CLOUD_ENABLED = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("PLACEHOLDER") && FIREBASE_CONFIG.projectId);
   const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
