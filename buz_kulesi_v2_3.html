@@ -168,6 +168,7 @@
   .act-amber { background: #d97706; }
   .act-red { background: #e11d48; }
   .act-indigo { background: #4f46e5; }
+  .act-slate { background: #334155; border: 1px solid #475569; color: #f8fafc; }
   .act-gold { background: linear-gradient(90deg, #f59e0b, #eab308); color: #0f172a; }
   .online-dot { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
   .is-online { background: rgba(16, 185, 129, 0.2); color: #34d399; }
@@ -2020,11 +2021,11 @@
           ${perms.canRename ? `<button data-adm="rename" data-u="${u.username}" type="button" class="btn act-btn act-sky">✏️ İsim Değiştir</button>` : ''}
           ${perms.canPoints ? `
             <button data-adm="setPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-green">💰 Puan</button>
-            <button data-adm="resetPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn">0 Puan</button>
+            <button data-adm="resetPts" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-slate">🧹 Puan Sıfırla</button>
           ` : ''}
           ${perms.canLevel ? `
             <button data-adm="setLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🎖️ Seviye</button>
-            <button data-adm="resetLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn">Lv.1</button>
+            <button data-adm="resetLv" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-slate">🔄 Lv.1 Sıfırla</button>
           ` : ''}
           ${perms.canGold ? `
             <button data-adm="toggleGold" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-gold">${u.isGold ? 'GOLD Al' : '👑 GOLD'}</button>
