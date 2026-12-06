@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#070d19" />
-  <title>Buz Kulesi v2.1 — Karakterler, Multiplayer &amp; Bakım Yönetimi</title>
+  <title>Buz Kulesi v2.2 — Karakter Marketi, Özel Yetkiler &amp; Multiplayer</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -223,7 +223,7 @@
     }
     .modal-box {
       background: #0f172a; border: 1px solid #334155; border-radius: 24px;
-      width: 100%; max-width: 580px; max-height: 89dvh; padding: 15px;
+      width: 100%; max-width: 600px; max-height: 90dvh; padding: 15px;
       display: flex; flex-direction: column; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
     }
     .modal-head {
@@ -264,12 +264,8 @@
       margin-bottom: 5px; font-size: 11px;
     }
     .color-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 1px solid #fff; }
-    .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .char-card {
-      background: #020617; border: 2px solid #1e293b; border-radius: 16px; padding: 10px;
-      cursor: pointer; text-align: left;
-    }
-    .char-card.selected { border-color: #38bdf8; background: rgba(14, 165, 233, 0.12); }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: #e2e8f0; }
+    .perm-item { display: flex; align-items: center; gap: 6px; background: #0f172a; padding: 7px 9px; border-radius: 10px; border: 1px solid #1e293b; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -293,8 +289,8 @@
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
       <div class="brand-icon">🧊</div>
-      <h1 class="auth-title">Buz Kulesi v2.1</h1>
-      <p class="auth-sub">4 Özel Karakter • 1000 Kat • Bakım Yönetimi &amp; Multiplayer</p>
+      <h1 class="auth-title">Buz Kulesi v2.2</h1>
+      <p class="auth-sub">Karakter Marketi • Özel Yetkiler • 1000 Kat &amp; Multiplayer</p>
 
       <div class="tabs">
         <button id="tabLogin" type="button" class="tab-btn active-login">Giriş Yap</button>
@@ -334,13 +330,13 @@
     <header class="topbar">
       <div class="top-row">
         <div class="user-info">
-          <span id="hudCharEmoji" style="font-size:20px;">⚡</span>
+          <span id="hudCharEmoji" style="font-size:20px;">🧊</span>
           <div style="min-width:0;">
             <div class="user-name-row">
               <span id="hudMemberNo" style="font-size:10px;color:#38bdf8;font-weight:900;">#1</span>
               <span id="hudUsername" class="user-name">Oyuncu</span>
               <span id="hudGoldBadge" class="badge-gold hidden">GOLD</span>
-              <span id="hudAdminBadge" class="badge-role hidden">ADMIN</span>
+              <span id="hudAdminBadge" class="badge-role hidden">YETKİLİ</span>
             </div>
             <div class="best-floor">
               <span id="hudRankTitle" style="color:#fcd34d;">Asker1</span> (Lv.<span id="hudLevel">1</span>) • Rekor: <span id="hudBestFloor">0</span>. Kat
@@ -360,7 +356,7 @@
           <button id="btnCharSelect" type="button" class="btn nav-btn nav-char">🎭 Karakter</button>
           <button id="btnMultiplayer" type="button" class="btn nav-btn nav-mp">⚔️ Multiplayer</button>
           <button id="btnMarket" type="button" class="btn nav-btn nav-market">🛒 Market</button>
-          <button id="btnUpdates" type="button" class="btn nav-btn">📋 v2.1</button>
+          <button id="btnUpdates" type="button" class="btn nav-btn">📋 v2.2</button>
           <button id="btnLeaders" type="button" class="btn nav-btn">🏆 Sıralama</button>
           <button id="btnPassword" type="button" class="btn nav-btn">🔑 Şifre</button>
           <button id="btnContactAdmin" type="button" class="btn nav-btn">📩 Bildirim</button>
@@ -383,11 +379,11 @@
 
       <div id="gameOverlay" class="overlay">
         <div class="overlay-card">
-          <div id="ovIcon" style="font-size:34px;margin-bottom:4px;">⚡</div>
+          <div id="ovIcon" style="font-size:34px;margin-bottom:4px;">🧊</div>
           <h2 id="ovTitle" style="margin:0;font-size:17px;font-weight:900;color:#67e8f9;">Tırmanışa Hazır Mısın?</h2>
           <p id="ovSub" style="margin:6px 0 0;font-size:11px;color:#cbd5e1;line-height:1.45;">
-            Aktif Karakter: <strong id="ovCharName" style="color:#fde047;">⚡ Pikaçu</strong><br/>
-            Yeteneklerini kullan, 1000 kata tırman veya <strong>⚔️ Multiplayer</strong> odasına katıl!
+            Aktif Karakter: <strong id="ovCharName" style="color:#fde047;">🧊 Standart Buz</strong><br/>
+            Marketten yeni karakterler ve özel yetenekler açabilir, 1000 kata tırmanabilirsin!
           </p>
           <div id="ovStats" class="ov-stats hidden">
             <div>
@@ -401,7 +397,7 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:7px;margin-top:12px;">
             <button id="startRunBtn" type="button" class="btn btn-primary">🚀 Oyunu Başlat</button>
-            <button id="ovOpenCharBtn" type="button" class="btn nav-char" style="padding:9px;font-size:12px;color:#fff;">🎭 Karakter &amp; Yetenek Seç</button>
+            <button id="ovOpenCharBtn" type="button" class="btn nav-char" style="padding:9px;font-size:12px;color:#fff;">🎭 Karakterlerim &amp; Yetenekler</button>
             <button id="reviveRunBtn" type="button" class="btn act-gold hidden" style="padding:10px;font-size:12px;">💖 Canlandır ve Devam Et (<span id="reviveBtnCount">0</span>)</button>
           </div>
         </div>
@@ -412,10 +408,10 @@
 
     <div class="controls-bar">
       <!-- Karakter Özel Yetenek Tuşları -->
-      <div class="ctrl-skill-row">
-        <button id="btnSkill1" type="button" class="btn sk-btn">⚡ Yetenek 1</button>
-        <button id="btnSkill2" type="button" class="btn sk-btn">🛡️ Yetenek 2</button>
-        <span id="passiveSkillBadge" style="font-size:10px;font-weight:800;color:#a5b4fc;padding:0 6px;white-space:nowrap;">Pasif: Çift Zıplama</span>
+      <div id="skillCtrlRow" class="ctrl-skill-row">
+        <button id="btnSkill1" type="button" class="btn sk-btn">🔒 Yetenek 1</button>
+        <button id="btnSkill2" type="button" class="btn sk-btn">🔒 Yetenek 2</button>
+        <span id="passiveSkillBadge" style="font-size:10px;font-weight:800;color:#a5b4fc;padding:0 6px;white-space:nowrap;">Pasif: Yok</span>
       </div>
       <!-- Market Güçlendiricileri -->
       <div class="ctrl-power-row">
@@ -442,12 +438,46 @@
   <div class="modal-box">
     <div class="modal-head">
       <div>
-        <h2 class="modal-title" style="color:#67e8f9;">🎭 Karakter &amp; Özel Yetenek Seçimi</h2>
-        <div style="font-size:11px;color:#94a3b8;">Her karakterin kendine özgü 3 özel yeteneği vardır</div>
+        <h2 class="modal-title" style="color:#67e8f9;">🎭 Karakterlerim &amp; Yetenek Durumu</h2>
+        <div style="font-size:11px;color:#94a3b8;">Yeni karakter ve yetenekleri 🛒 Market üzerinden puanla satın alabilirsin</div>
       </div>
       <button id="closeCharBtn" type="button" class="modal-close">✕</button>
     </div>
     <div id="charGrid" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- CUSTOM ROLE & PERMISSIONS MODAL (ANA ADMIN) -->
+<div id="customRoleModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" style="color:#fcd34d;">🛡️ Özel Yetki &amp; Görev Tanımla</h2>
+        <div style="font-size:11px;color:#94a3b8;">Üye: <strong id="roleTargetName" style="color:#fff;">-</strong></div>
+      </div>
+      <button id="closeRoleModalBtn" type="button" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="customRoleTitleInput">Yetki Unvanı (Boş bırakırsan normal Oyuncu olur)</label>
+        <input id="customRoleTitleInput" type="text" placeholder="Örn: Moderatör, Bildirim Sorumlusu, Etkinlik Lideri..." />
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#67e8f9;margin-bottom:2px;">Bu Yetkinin Görevleri (Sadece seçtiklerini yapabilir):</div>
+      <div class="perm-grid">
+        <label class="perm-item"><input type="checkbox" id="permInbox" /> 📩 Bildirimlere Baksın</label>
+        <label class="perm-item"><input type="checkbox" id="permEvent" /> 📢 Etkinlik &amp; Duyuru</label>
+        <label class="perm-item"><input type="checkbox" id="permPoints" /> 💰 Puan Versin / Silsin</label>
+        <label class="perm-item"><input type="checkbox" id="permLevel" /> 🎖️ Seviye Değiştirsin</label>
+        <label class="perm-item"><input type="checkbox" id="permGold" /> 👑 GOLD Versin / Alsın</label>
+        <label class="perm-item"><input type="checkbox" id="permBanDelete" /> 🔨 Banla / Şifre / Sil</label>
+        <label class="perm-item"><input type="checkbox" id="permMaint" /> 🔧 Bakım Modu Yönetsin</label>
+        <label class="perm-item"><input type="checkbox" id="permCreateUser" /> ➕ Yeni Hesap Açsın</label>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button id="btnSaveCustomRole" type="button" class="btn btn-primary" style="flex:1;">✅ Yetkiyi Kaydet</button>
+        <button id="btnClearCustomRole" type="button" class="btn act-btn act-red" style="padding:10px 12px;">Yetkiyi Kaldır</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -534,10 +564,16 @@
   <div class="modal-box">
     <div class="modal-head">
       <div>
-        <h2 class="modal-title" style="color:#a5b4fc;">🛒 Güçlendirme &amp; Gold Marketi</h2>
+        <h2 class="modal-title" style="color:#a5b4fc;">🛒 Karakter, Yetenek &amp; Güçlendirme Marketi</h2>
         <div style="font-size:12px;color:#94a3b8;">Puanın: <strong id="marketPoints" style="color:#fcd34d;">0 🪙</strong></div>
       </div>
       <button id="closeMarketBtn" type="button" class="modal-close">✕</button>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
+      <button data-mkt-tab="all" type="button" class="btn act-btn act-indigo">Tümü</button>
+      <button data-mkt-tab="chars" type="button" class="btn act-btn act-sky">🎭 Karakterler (50M)</button>
+      <button data-mkt-tab="skills" type="button" class="btn act-btn act-green">⚡ Yetenekler (15M)</button>
+      <button data-mkt-tab="items" type="button" class="btn act-btn act-amber">🚀 Güçlendirmeler &amp; GOLD</button>
     </div>
     <div id="marketList" class="modal-body"></div>
   </div>
@@ -547,24 +583,21 @@
 <div id="updatesModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="modal-head">
-      <h2 class="modal-title" style="color:#67e8f9;">📋 v2.1 Güncelleme Notları</h2>
+      <h2 class="modal-title" style="color:#67e8f9;">📋 v2.2 Güncelleme Notları</h2>
       <button id="closeUpdatesBtn" type="button" class="modal-close">✕</button>
     </div>
     <div class="modal-body" style="font-size:12px;line-height:1.5;color:#cbd5e1;">
       <div class="list-card">
-        <strong style="color:#fde047;">🎭 4 Yeni Karakter &amp; 12 Özel Yetenek</strong>
-        <div>• <strong>⚡ Pikaçu:</strong> Yıldırım (5sn sersemletme), Çift Zıplama, Elektrik Kalkanı (3sn).<br/>
-        • <strong>🦍 Goril:</strong> Dev Yumruk, Demir Deri (5sn koruma), Güçlü Zıplama.<br/>
-        • <strong>🐰 Tavşan:</strong> Süper Hız (4sn), Uzun Zıplama, Havada Yön Değiştirme.<br/>
-        • <strong>🐉 Ejderha:</strong> Alev Topu, Ejderha Öfkesi (%50 güç/puan), Ateş Patlaması.</div>
+        <strong style="color:#fde047;">🎭 Karakter &amp; Yetenek Marketi</strong>
+        <div>• Oyuna yeni başlayanlar standart 🧊 Buz karakteriyle başlar.<br/>
+        • Pikaçu, Goril, Tavşan ve Ejderha karakterleri marketten <strong>50.000.000 Puan</strong> karşılığında alınır.<br/>
+        • Her karakterin 3 özel yeteneği marketten ayrı ayrı <strong>15.000.000 Puan</strong> ile açılır.<br/>
+        • 👑 GOLD Üyelik fiyatı <strong>100.000.000 Puan</strong> olarak güncellendi.</div>
       </div>
       <div class="list-card">
-        <strong style="color:#f59e0b;">🔧 Bakım Modu &amp; Güvenlik Kaydı</strong>
-        <div>• Ana Admin ve yetkilendirdiği kişiler bakım sebebini ve tahmini bitiş süresini girerek bakımı açabilir veya Acil Bakım başlatabilir.<br/>• Bakımda yalnızca izinli kullanıcılar oyuna girebilir; diğer oyuncuların verileri korunur ve tüm işlemler güvenlik kaydında tutulur.</div>
-      </div>
-      <div class="list-card">
-        <strong style="color:#38bdf8;">👑 Ana Admin İsim Değiştirme &amp; Kota Koruması</strong>
-        <div>• Ana Admin kendisi dahil tüm üyelerin kullanıcı adını değiştirebilir.<br/>• Yetkili üyeler birbirine müdahale edemez; yalnızca Ana Admin tüm yetkililere müdahale edebilir.</div>
+        <strong style="color:#38bdf8;">👑 Sınırsız Ana Admin &amp; Özel Yetki Oluşturucu</strong>
+        <div>• Ana Admin kullanıcı adını değiştirdiğinde artık klon hesap oluşmaz; tekil kimliği korunur ve kendi hesabı dahil tüm hesapları silebilir.<br/>
+        • Ana Admin, üyelere kendi belirleyeceği özel yetki adını manuel yazıp sadece seçtiği görevleri atayabilir ve tüm market fiyatlarını canlı değiştirebilir.</div>
       </div>
     </div>
   </div>
@@ -609,7 +642,7 @@
     <div class="modal-head">
       <div>
         <h2 class="modal-title" id="adminPanelTitle">👑 Yönetim Paneli</h2>
-        <div style="font-size:11px;color:#94a3b8;">Üyeler, Bakım Modu, Etkinlikler ve Güvenlik Kayıtları</div>
+        <div style="font-size:11px;color:#94a3b8;">Üyeler, Özel Yetkiler, Market Fiyatları &amp; Bakım</div>
       </div>
       <button id="closeAdminBtn" type="button" class="modal-close">✕</button>
     </div>
@@ -617,16 +650,26 @@
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <button id="btnFilterOnline" type="button" class="btn act-btn act-green">🟢 Online (<span id="onlineCountBadge">0</span>)</button>
-        <button id="btnToggleMaintBox" type="button" class="btn act-btn act-amber hidden">🔧 Bakım Yönetimi</button>
+        <button id="btnTogglePriceBox" type="button" class="btn act-btn act-indigo hidden">💰 Market Fiyatları</button>
+        <button id="btnToggleMaintBox" type="button" class="btn act-btn act-amber hidden">🔧 Bakım</button>
         <button id="btnRefreshAdmin" type="button" class="btn act-btn act-sky">🔄 Yenile</button>
       </div>
       <span id="cloudStatusText" style="font-size:10px;color:#94a3b8;">Bulut: Hazır</span>
     </div>
 
+    <!-- MARKET FİYAT YÖNETİM BÖLÜMÜ (SADECE ANA ADMIN) -->
+    <div id="priceManageBox" class="list-card hidden" style="border-color:#6366f1;margin-bottom:8px;max-height:220px;overflow-y:auto;">
+      <div class="list-card-row">
+        <strong style="font-size:12px;color:#a5b4fc;">💰 Canlı Market Fiyat Yönetimi</strong>
+        <button id="btnResetPrices" type="button" class="btn act-btn act-red" style="padding:3px 7px;">Varsayılana Dön</button>
+      </div>
+      <div id="priceEditorList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+
     <!-- BAKIM MODU YÖNETİM BÖLÜMÜ -->
     <div id="maintManageBox" class="list-card hidden" style="border-color:#f59e0b;margin-bottom:8px;">
       <div class="list-card-row">
-        <strong style="font-size:12px;color:#fcd34d;">🔧 Bakım Modu Kontrolü (<span id="maintStateLabel" style="color:#34d399;">KAPALI</span>)</strong>
+        <strong style="font-size:12px;color:#fcd34d;">🔧 Bakım Modu (<span id="maintStateLabel" style="color:#34d399;">KAPALI</span>)</strong>
         <button id="btnEmergencyMaint" type="button" class="btn act-btn act-red">⚡ ACİL BAKIM</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -637,27 +680,18 @@
         <button id="btnMaintOn" type="button" class="btn act-btn act-amber" style="flex:1;">🔒 Bakımı Başlat</button>
         <button id="btnMaintOff" type="button" class="btn act-btn act-green" style="flex:1;">🔓 Bakımı Bitir</button>
       </div>
-      <div style="font-size:10px;font-weight:900;color:#94a3b8;margin-top:2px;">📜 Güvenlik Kayıtları (Son İşlemler):</div>
-      <div id="maintLogsList" style="max-height:80px;overflow-y:auto;font-size:10px;color:#cbd5e1;background:#0f172a;padding:6px;border-radius:8px;"></div>
+      <div id="maintLogsList" style="max-height:70px;overflow-y:auto;font-size:10px;color:#cbd5e1;background:#0f172a;padding:6px;border-radius:8px;"></div>
     </div>
 
     <div id="adminUserList" class="modal-body"></div>
 
     <!-- Hesap Aç -->
     <div id="adminCreateBox" style="margin-top:8px;border-top:1px solid #1e293b;padding-top:8px;">
-      <div style="font-size:11px;font-weight:900;color:#34d399;margin-bottom:5px;">➕ Hesap Aç &amp; Yetkilendir</div>
+      <div style="font-size:11px;font-weight:900;color:#34d399;margin-bottom:5px;">➕ Yeni Oyuncu Hesabı Aç</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <input id="admNewUser" type="text" autocapitalize="none" placeholder="Kullanıcı adı" style="flex:1;min-width:95px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
-        <input id="admNewPass" type="text" autocapitalize="none" placeholder="Şifre" style="width:75px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
-        <select id="admNewRole" style="padding:6px 7px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fcd34d;font-size:11px;font-weight:800;outline:none;">
-          <option value="user">👤 Oyuncu</option>
-          <option value="novice">🌱 Çömez</option>
-          <option value="soldier">🪖 Asker</option>
-          <option value="commander">🎖️ Komutan</option>
-          <option value="coleader">🛡️ Yardımcı Lider</option>
-          <option id="optRoleAdmin" value="admin">👑 Admin</option>
-        </select>
-        <button id="btnAdmCreateUser" type="button" class="btn act-btn act-green" style="padding:6px 11px;">Oluştur</button>
+        <input id="admNewUser" type="text" autocapitalize="none" placeholder="Kullanıcı adı" style="flex:1;min-width:105px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+        <input id="admNewPass" type="text" autocapitalize="none" placeholder="Şifre" style="width:85px;padding:6px 8px;border-radius:9px;background:#020617;border:1px solid #334155;color:#fff;font-size:12px;outline:none;" />
+        <button id="btnAdmCreateUser" type="button" class="btn act-btn act-green" style="padding:6px 12px;">Oluştur</button>
       </div>
     </div>
 
@@ -730,35 +764,42 @@
   const CLOUD_ENABLED = Boolean(FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.apiKey);
   const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
 
-  // --- 4 Karakter & 12 Özel Yetenek ---
+  // --- Standart Başlangıç Karakteri + 4 Satın Alınabilir Karakter & 12 Özel Yetenek ---
   const CHARACTERS = {
+    default: {
+      id: 'default', name: 'Standart Buz', emoji: '🧊', color: '#38bdf8', free: true,
+      specialty: 'Klasik dengeli tırmanış',
+      skill1: { id: '', name: 'Yetenek Yok', desc: 'Marketten karakter ve yetenek açabilirsin', cd: 0 },
+      skill2: { id: '', name: 'Yetenek Yok', desc: 'Marketten karakter ve yetenek açabilirsin', cd: 0 },
+      passive: { id: '', name: 'Yok' }
+    },
     pikachu: {
-      id: 'pikachu', name: 'Pikaçu', emoji: '⚡', color: '#facc15',
+      id: 'pikachu', name: 'Pikaçu', emoji: '⚡', color: '#facc15', free: false,
       specialty: 'Elektrik ve çeviklik',
-      skill1: { name: '⚡ Yıldırım', desc: 'Rakipleri 5 sn sersemletir', cd: 12 },
-      skill2: { name: '🛡️ Elektrik Kalkanı', desc: '3 sn engellerden korunur', cd: 10 },
-      passive: 'Çift Zıplama (Havada 2. kez zıplar)'
+      skill1: { id: 'pika_s1', name: '⚡ Yıldırım', desc: 'Rakipleri 5 sn sersemletir', cd: 12 },
+      skill2: { id: 'pika_s2', name: '🛡️ Elektrik Kalkanı', desc: '3 sn engellerden korunur', cd: 10 },
+      passive: { id: 'pika_p', name: 'Çift Zıplama (Havada 2. kez zıplar)' }
     },
     gorilla: {
-      id: 'gorilla', name: 'Goril', emoji: '🦍', color: '#94a3b8',
+      id: 'gorilla', name: 'Goril', emoji: '🦍', color: '#94a3b8', free: false,
       specialty: 'Güç ve dayanıklılık',
-      skill1: { name: '👊 Dev Yumruk', desc: 'Önündeki engelleri parçalar', cd: 9 },
-      skill2: { name: '🛡️ Demir Deri', desc: '5 sn dayanıklılık & sabit duruş', cd: 11 },
-      passive: 'Güçlü Zıplama (+%20 Zıplama Gücü)'
+      skill1: { id: 'gor_s1', name: '👊 Dev Yumruk', desc: 'Önündeki engelleri parçalar', cd: 9 },
+      skill2: { id: 'gor_s2', name: '🛡️ Demir Deri', desc: '5 sn dayanıklılık & geniş denge', cd: 11 },
+      passive: { id: 'gor_p', name: 'Güçlü Zıplama (+%20 Zıplama Gücü)' }
     },
     rabbit: {
-      id: 'rabbit', name: 'Tavşan', emoji: '🐰', color: '#f472b6',
+      id: 'rabbit', name: 'Tavşan', emoji: '🐰', color: '#f472b6', free: false,
       specialty: 'Hız ve çeviklik',
-      skill1: { name: '💨 Süper Hız', desc: '4 sn çok hızlı hareket eder', cd: 9 },
-      skill2: { name: '🔄 Havada Yön Değiştir', desc: 'Havada anında yön çevirir', cd: 5 },
-      passive: 'Uzun Zıplama (+%28 Yatay Sıçrama)'
+      skill1: { id: 'rab_s1', name: '💨 Süper Hız', desc: '4 sn çok hızlı hareket eder', cd: 9 },
+      skill2: { id: 'rab_s2', name: '🔄 Havada Yön Değiştir', desc: 'Havada anında yön çevirir', cd: 5 },
+      passive: { id: 'rab_p', name: 'Uzun Zıplama (+%28 Yatay Sıçrama)' }
     },
     dragon: {
-      id: 'dragon', name: 'Ejderha', emoji: '🐉', color: '#ef4444',
+      id: 'dragon', name: 'Ejderha', emoji: '🐉', color: '#ef4444', free: false,
       specialty: 'Ateş ve saldırı',
-      skill1: { name: '🔥 Alev Topu', desc: 'Önündeki engelleri yakıp yok eder', cd: 9 },
-      skill2: { name: '💥 Ateş Patlaması', desc: 'Çevredeki tüm engelleri temizler', cd: 13 },
-      passive: 'Ejderha Öfkesi (+%50 Güç & Ekstra Puan)'
+      skill1: { id: 'drg_s1', name: '🔥 Alev Topu', desc: 'Önündeki engelleri yakıp yok eder', cd: 9 },
+      skill2: { id: 'drg_s2', name: '💥 Ateş Patlaması', desc: 'Çevredeki tüm engelleri temizler', cd: 13 },
+      passive: { id: 'drg_p', name: 'Ejderha Öfkesi (+%50 Güç & Puan)' }
     }
   };
 
@@ -844,36 +885,35 @@
     return `Paşa ${toRoman(rankStep - 100)}`;
   }
 
-  const ROLE_LABELS = {
-    admin: '👑 Ana Admin',
-    coleader: '🛡️ Yardımcı Lider',
-    commander: '🎖️ Komutan',
-    soldier: '🪖 Asker',
-    novice: '🌱 Çömez',
-    user: '👤 Oyuncu'
-  };
-
+  // Tekil Ana Admin kontrolü: Sadece kalıcı isMainAdmin === true bayrağına bakar!
   function isMainAdminUser(u) {
-    return u && (u.isMainAdmin === true || (u.username && u.username.toLowerCase() === 'admin'));
+    return Boolean(u && u.isMainAdmin === true);
+  }
+
+  function hasCustomStaffRole(u) {
+    if (!u || isMainAdminUser(u)) return false;
+    const p = u.customPerms || {};
+    return Boolean(u.customRoleTitle || p.inbox || p.event || p.points || p.level || p.gold || p.banDelete || p.maint || p.createUser);
   }
 
   function getPermissions(u) {
     if (!u) return {};
-    const role = u.role || 'user';
     const isMain = isMainAdminUser(u);
+    const cp = u.customPerms || {};
     return {
       isMain,
-      isStaff: isMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(role),
-      canEvent: isMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(role),
-      canInbox: isMain || ['admin', 'coleader', 'commander', 'soldier'].includes(role),
-      canPoints: isMain || ['admin', 'coleader', 'commander'].includes(role),
-      canLevel: isMain || ['admin', 'coleader'].includes(role),
-      canRole: isMain || ['admin', 'coleader'].includes(role),
-      canAdminRole: isMain,
-      canBanDelete: isMain || ['admin', 'coleader'].includes(role),
-      canGold: isMain || role === 'admin',
+      isStaff: isMain || hasCustomStaffRole(u),
+      canInbox: isMain || Boolean(cp.inbox),
+      canEvent: isMain || Boolean(cp.event),
+      canPoints: isMain || Boolean(cp.points),
+      canLevel: isMain || Boolean(cp.level),
+      canGold: isMain || Boolean(cp.gold),
+      canBanDelete: isMain || Boolean(cp.banDelete),
+      canMaint: isMain || Boolean(cp.maint || u.canMaint),
+      canCreateUser: isMain || Boolean(cp.createUser),
       canRename: isMain,
-      canMaint: isMain || Boolean(u.canMaint)
+      canRole: isMain,
+      canPrices: isMain
     };
   }
 
@@ -986,9 +1026,7 @@
     const f = ((floorNum - 1) % 1000) + 1;
     const chapter = Math.ceil(f / 100);
     for (const row of STONE_TIERS) {
-      if (f >= row[0] && f <= row[1]) {
-        return { chapter, name: row[2], color: row[3], hpMult: row[4], effect: row[5] };
-      }
+      if (f >= row[0] && f <= row[1]) return { chapter, name: row[2], color: row[3], hpMult: row[4], effect: row[5] };
     }
     return { chapter: 1, name: 'Standart Taş', color: '#38bdf8', hpMult: 1.0, effect: 'none' };
   }
@@ -997,22 +1035,51 @@
   const LOLLIPOP_COLORS = ['#fff4ca', '#ffcd70', '#ff9cce'];
 
   const MARKET_ITEMS = [
-    { id: 'goldMember', name: '👑 GOLD ÜYELİK', emoji: '👑', desc: 'TÜM market eşyaları SINIRSIZ! 10x Puan, +10 Seviye ve +10 Rütbe kademesi + Sarı GOLD etiketi.', cost: 10000000, type: 'gold' },
-    { id: 'revive', name: '💖 Canlandırma Hakkı', emoji: '💖', desc: 'Düştüğünde aynı kattan ve puandan devam etmeni sağlar (+1 Hak).', cost: 200000, type: 'consumable', charges: 1 },
-    { id: 'bigStone', name: '🪨 Taşları Büyütme', emoji: '🪨', desc: '15 saniye boyunca tüm platform taşlarını %65 genişletir (+1 Hak).', cost: 150000, type: 'consumable', charges: 1 },
-    { id: 'hammer', name: '🔨 Kırıcı Çekiç (Multiplayer)', emoji: '🔨', desc: 'Sadece Multiplayer yarışmalarında rakiplerin altındaki taşları kırar (+1 Hak).', cost: 5000, type: 'consumable', charges: 1 },
-    { id: 'powerLollipop', name: '🍭 Güçlü Lolipop', emoji: '🍭', desc: `${LOLLIPOP_SECONDS} saniye yıldız saçarak duvarlardan sekmeni sağlar (+1 Hak).`, cost: 5000, type: 'consumable', charges: 1 },
-    { id: 'superJump', name: '🦘 Süper Zıplama', emoji: '🦘', desc: 'Temel zıplama yüksekliğini kalıcı olarak %22 artırır.', cost: 5000, type: 'permanent' },
-    { id: 'megaJump', name: '⚡ Mega Zıplama', emoji: '⚡', desc: 'Zıplama gücünü kalıcı olarak %45 daha artırır!', cost: 5000, type: 'permanent' },
-    { id: 'superLaunch', name: '🚀 Süper Fırlatma', emoji: '🚀', desc: 'Fırlat tuşuna basınca seni 6 kat yukarı fırlatır (+1 Hak).', cost: 5000, type: 'consumable', charges: 1 },
-    { id: 'megaLaunch', name: '🔥 Mega Fırlatma', emoji: '🔥', desc: 'Devasa roket etkisi! Tam 12 kat yukarı uçarsın (+2 Hak).', cost: 5000, type: 'consumable', charges: 2 },
-    { id: 'autoJump10', name: '🤖 Otomatik Zıplama 10x', emoji: '🤖', desc: '10 zıplama boyunca yere değdiğin an otomatik zıplar (+10 Hak).', cost: 5000, type: 'consumable', charges: 10 }
+    // GOLD (100M)
+    { id: 'goldMember', cat: 'items', name: '👑 GOLD ÜYELİK', emoji: '👑', desc: 'Klasik market eşyaları SINIRSIZ! 10x Puan, +10 Seviye, +10 Rütbe + Sarı GOLD etiketi (Karakter & Yetenekler hariç).', defaultCost: 100000000, type: 'gold' },
+    // 4 Karakter (50M)
+    { id: 'char_pikachu', cat: 'chars', charId: 'pikachu', name: '⚡ Karakter: PİKAÇU', emoji: '⚡', desc: 'Elektrik ve çeviklik uzmanı! Yetenekleri ayrıca marketten açılır.', defaultCost: 50000000, type: 'char' },
+    { id: 'char_gorilla', cat: 'chars', charId: 'gorilla', name: '🦍 Karakter: GORİL', emoji: '🦍', desc: 'Güç ve dayanıklılık uzmanı! Yetenekleri ayrıca marketten açılır.', defaultCost: 50000000, type: 'char' },
+    { id: 'char_rabbit', cat: 'chars', charId: 'rabbit', name: '🐰 Karakter: TAVŞAN', emoji: '🐰', desc: 'Hız ve çeviklik uzmanı! Yetenekleri ayrıca marketten açılır.', defaultCost: 50000000, type: 'char' },
+    { id: 'char_dragon', cat: 'chars', charId: 'dragon', name: '🐉 Karakter: EJDERHA', emoji: '🐉', desc: 'Ateş ve saldırı uzmanı! Yetenekleri ayrıca marketten açılır.', defaultCost: 50000000, type: 'char' },
+    // 12 Karakter Yeteneği (15M)
+    { id: 'sk_pika_s1', cat: 'skills', reqChar: 'pikachu', skillKey: 'pika_s1', name: '⚡ Pikaçu: Yıldırım', emoji: '⚡', desc: 'Rakipleri yıldırımla vurarak 5 saniye sersemletir.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_pika_s2', cat: 'skills', reqChar: 'pikachu', skillKey: 'pika_s2', name: '⚡ Pikaçu: Elektrik Kalkanı', emoji: '🛡️', desc: '3 saniye boyunca engellerden ve saldırılardan korunur.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_pika_p', cat: 'skills', reqChar: 'pikachu', skillKey: 'pika_p', name: '⚡ Pikaçu: Çift Zıplama (Pasif)', emoji: '🦘', desc: 'Havada ikinci kez zıplayabilme yeteneği kazandırır.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_gor_s1', cat: 'skills', reqChar: 'gorilla', skillKey: 'gor_s1', name: '🦍 Goril: Dev Yumruk', emoji: '👊', desc: 'Önündeki hareketli engelleri yumruklayarak parçalar.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_gor_s2', cat: 'skills', reqChar: 'gorilla', skillKey: 'gor_s2', name: '🦍 Goril: Demir Deri', emoji: '🛡️', desc: '5 saniye boyunca dayanıklılık ve geniş platform dengesi sağlar.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_gor_p', cat: 'skills', reqChar: 'gorilla', skillKey: 'gor_p', name: '🦍 Goril: Güçlü Zıplama (Pasif)', emoji: '⬆️', desc: 'Normalden %20 daha yükseğe zıplamanı sağlar.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_rab_s1', cat: 'skills', reqChar: 'rabbit', skillKey: 'rab_s1', name: '🐰 Tavşan: Süper Hız', emoji: '💨', desc: '4 saniye boyunca çok hızlı hareket eder.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_rab_s2', cat: 'skills', reqChar: 'rabbit', skillKey: 'rab_s2', name: '🐰 Tavşan: Havada Yön Değiştir', emoji: '🔄', desc: 'Havadayken hareket yönünü anında tersine çevirir.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_rab_p', cat: 'skills', reqChar: 'rabbit', skillKey: 'rab_p', name: '🐰 Tavşan: Uzun Zıplama (Pasif)', emoji: '🏃', desc: 'Normalden %28 daha uzağa yatay sıçrama sağlar.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_drg_s1', cat: 'skills', reqChar: 'dragon', skillKey: 'drg_s1', name: '🐉 Ejderha: Alev Topu', emoji: '🔥', desc: 'Önündeki engellere ateş topu fırlatarak yok eder.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_drg_s2', cat: 'skills', reqChar: 'dragon', skillKey: 'drg_s2', name: '🐉 Ejderha: Ateş Patlaması', emoji: '💥', desc: 'Çevresindeki engelleri toplu şekilde temizler ve yükseltir.', defaultCost: 15000000, type: 'skill' },
+    { id: 'sk_drg_p', cat: 'skills', reqChar: 'dragon', skillKey: 'drg_p', name: '🐉 Ejderha: Ejderha Öfkesi (Pasif)', emoji: '😡', desc: 'Saldırı gücünü ve kazanılan puanları kalıcı %50 artırır.', defaultCost: 15000000, type: 'skill' },
+    // Klasik Güçlendirmeler
+    { id: 'revive', cat: 'items', name: '💖 Canlandırma Hakkı', emoji: '💖', desc: 'Düştüğünde aynı kattan ve puandan devam etmeni sağlar (+1 Hak).', defaultCost: 200000, type: 'consumable', charges: 1 },
+    { id: 'bigStone', cat: 'items', name: '🪨 Taşları Büyütme', emoji: '🪨', desc: '15 saniye boyunca tüm platform taşlarını %65 genişletir (+1 Hak).', defaultCost: 150000, type: 'consumable', charges: 1 },
+    { id: 'hammer', cat: 'items', name: '🔨 Kırıcı Çekiç (Multiplayer)', emoji: '🔨', desc: 'Multiplayer yarışmalarında rakiplerin altındaki taşları kırar (+1 Hak).', defaultCost: 5000, type: 'consumable', charges: 1 },
+    { id: 'powerLollipop', cat: 'items', name: '🍭 Güçlü Lolipop', emoji: '🍭', desc: `${LOLLIPOP_SECONDS} saniye yıldız saçarak duvarlardan sekmeni sağlar (+1 Hak).`, defaultCost: 5000, type: 'consumable', charges: 1 },
+    { id: 'superJump', cat: 'items', name: '🦘 Süper Zıplama', emoji: '🦘', desc: 'Temel zıplama yüksekliğini kalıcı olarak %22 artırır.', defaultCost: 5000, type: 'permanent' },
+    { id: 'megaJump', cat: 'items', name: '⚡ Mega Zıplama', emoji: '⚡', desc: 'Zıplama gücünü kalıcı olarak %45 daha artırır!', defaultCost: 5000, type: 'permanent' },
+    { id: 'superLaunch', cat: 'items', name: '🚀 Süper Fırlatma', emoji: '🚀', desc: 'Fırlat tuşuna basınca seni 6 kat yukarı fırlatır (+1 Hak).', defaultCost: 5000, type: 'consumable', charges: 1 },
+    { id: 'megaLaunch', cat: 'items', name: '🔥 Mega Fırlatma', emoji: '🔥', desc: 'Devasa roket etkisi! Tam 12 kat yukarı uçarsın (+2 Hak).', defaultCost: 5000, type: 'consumable', charges: 2 },
+    { id: 'autoJump10', cat: 'items', name: '🤖 Otomatik Zıplama 10x', emoji: '🤖', desc: '10 zıplama boyunca yere değdiğin an otomatik zıplar (+10 Hak).', defaultCost: 5000, type: 'consumable', charges: 10 }
   ];
 
+  let customPrices = {};
+  try { const p = localStorage.getItem('buz_kulesi_prices_v1'); if (p) customPrices = JSON.parse(p) || {}; } catch {}
+
+  function getItemPrice(item) {
+    const val = customPrices[item.id];
+    return typeof val === 'number' && val >= 0 ? val : item.defaultCost;
+  }
+
   // --- Storage & State ---
-  const DB_KEY = 'buz_kulesi_users_v6';
-  const SESSION_KEY = 'buz_kulesi_session_v6';
+  const DB_KEY = 'buz_kulesi_users_v7';
+  const SESSION_KEY = 'buz_kulesi_session_v7';
   let memoryUsers = null;
+  let currentMarketTab = 'all';
 
   let maintenanceState = {
     active: false,
@@ -1021,19 +1088,16 @@
     logs: []
   };
 
-  function ensureMemberNumbers(list) {
+  function ensureUserDefaults(list) {
     let maxNo = 0;
     for (const u of list) {
-      if (!isMainAdminUser(u) && Number.isInteger(u.memberNo) && u.memberNo > maxNo) {
-        maxNo = u.memberNo;
-      }
+      if (!isMainAdminUser(u) && Number.isInteger(u.memberNo) && u.memberNo > maxNo) maxNo = u.memberNo;
     }
     for (const u of list) {
       if (!u.username) continue;
       if (isMainAdminUser(u)) {
         u.memberNo = 0;
         u.isMainAdmin = true;
-        u.role = 'admin';
       } else if (!Number.isInteger(u.memberNo) || u.memberNo <= 0) {
         maxNo++;
         u.memberNo = maxNo;
@@ -1046,23 +1110,37 @@
       if (typeof u.bigStones !== 'number') u.bigStones = 0;
       if (typeof u.hammers !== 'number') u.hammers = 0;
       if (typeof u.exp !== 'number') u.exp = (u.bestFloor || 0) * 120;
-      if (!u.selectedChar || !CHARACTERS[u.selectedChar]) u.selectedChar = 'pikachu';
+      if (!Array.isArray(u.ownedChars)) u.ownedChars = isMainAdminUser(u) ? ['default', 'pikachu', 'gorilla', 'rabbit', 'dragon'] : ['default'];
+      if (!u.ownedChars.includes('default')) u.ownedChars.unshift('default');
+      if (!Array.isArray(u.ownedSkills)) {
+        u.ownedSkills = isMainAdminUser(u)
+          ? ['pika_s1', 'pika_s2', 'pika_p', 'gor_s1', 'gor_s2', 'gor_p', 'rab_s1', 'rab_s2', 'rab_p', 'drg_s1', 'drg_s2', 'drg_p']
+          : [];
+      }
+      if (!u.selectedChar || !CHARACTERS[u.selectedChar] || !u.ownedChars.includes(u.selectedChar)) {
+        u.selectedChar = 'default';
+      }
+      if (!u.customPerms) u.customPerms = {};
     }
     return list;
   }
 
   function defaultSeed() {
-    return ensureMemberNumbers([
+    return ensureUserDefaults([
       {
-        username: 'admin', pass: 'admin123', role: 'admin', isMainAdmin: true, memberNo: 0,
-        banned: false, isGold: true, canMaint: true, maintBypass: true, selectedChar: 'dragon',
-        points: 50000000, exp: 1500000, bestFloor: 142, online: false, lastSeen: 0,
+        username: 'admin', pass: 'admin123', isMainAdmin: true, memberNo: 0,
+        banned: false, isGold: true, canMaint: true, maintBypass: true,
+        selectedChar: 'dragon',
+        ownedChars: ['default', 'pikachu', 'gorilla', 'rabbit', 'dragon'],
+        ownedSkills: ['pika_s1', 'pika_s2', 'pika_p', 'gor_s1', 'gor_s2', 'gor_p', 'rab_s1', 'rab_s2', 'rab_p', 'drg_s1', 'drg_s2', 'drg_p'],
+        points: 500000000, exp: 1500000, bestFloor: 142, online: false, lastSeen: 0,
         upgrades: { superJump: true, megaJump: true }, launches: { super: 5, mega: 5 },
         autoJumps: 10, lollipops: 5, revives: 5, bigStones: 5, hammers: 5
       },
       {
-        username: 'buzkrali', pass: '1234', role: 'user', memberNo: 1, banned: false, isGold: false,
-        canMaint: false, maintBypass: false, selectedChar: 'pikachu',
+        username: 'buzkrali', pass: '1234', memberNo: 1, banned: false, isGold: false,
+        canMaint: false, maintBypass: false, selectedChar: 'default',
+        ownedChars: ['default'], ownedSkills: [],
         points: 12500, exp: 4200, bestFloor: 48, online: false, lastSeen: 0,
         upgrades: { superJump: true, megaJump: false }, launches: { super: 1, mega: 0 },
         autoJumps: 0, lollipops: 1, revives: 0, bigStones: 0, hammers: 1
@@ -1076,9 +1154,8 @@
       const raw = localStorage.getItem(DB_KEY);
       if (raw) {
         const list = JSON.parse(raw);
-        if (Array.isArray(list) && list.length > 0) {
-          if (!list.some(u => isMainAdminUser(u))) list.unshift(defaultSeed()[0]);
-          memoryUsers = ensureMemberNumbers(list);
+        if (Array.isArray(list)) {
+          memoryUsers = ensureUserDefaults(list);
           return memoryUsers;
         }
       }
@@ -1124,7 +1201,7 @@
   }
 
   async function saveUsers(list, changedUser = null) {
-    ensureMemberNumbers(list);
+    ensureUserDefaults(list);
     memoryUsers = list;
     try {
       localStorage.setItem(DB_KEY, JSON.stringify(list));
@@ -1133,6 +1210,18 @@
     if (!CLOUD_ENABLED) return;
     if (changedUser) await saveSingleUserToCloud(changedUser);
     else if (currentUser) await saveSingleUserToCloud(currentUser);
+  }
+
+  async function saveCustomPricesToCloud() {
+    try { localStorage.setItem('buz_kulesi_prices_v1', JSON.stringify(customPrices)); } catch {}
+    if (!CLOUD_ENABLED) return;
+    try {
+      await fetch(`${FS_BASE}/buz_kulesi_meta/prices?key=${FIREBASE_CONFIG.apiKey}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(customPrices) } } })
+      });
+    } catch {}
   }
 
   async function saveMaintenanceState(logEntry = '') {
@@ -1185,12 +1274,10 @@
       screen.classList.add('hidden');
       return false;
     }
-    // Ana Admin veya özel izin verilenler bakımda girebilir
-    if (currentUser && (isMainAdminUser(currentUser) || currentUser.maintBypass || currentUser.canMaint)) {
+    if (currentUser && (isMainAdminUser(currentUser) || currentUser.maintBypass || getPermissions(currentUser).canMaint)) {
       screen.classList.add('hidden');
       return false;
     }
-    // Normal oyuncunun oturumunu ve verilerini güvenle koruyarak ekranı kitle
     if (currentUser) {
       if (game.running) {
         currentUser.points += Math.floor(game.earnedPoints);
@@ -1214,16 +1301,25 @@
   async function syncFromCloudIfEnabled(includeMessages = false) {
     if (!CLOUD_ENABLED) return;
     try {
-      // Önce bakım durumunu kontrol et (bakımdaysa normal oyuncular ekstra sorgu atmaz)
       const maintRes = await fetch(`${FS_BASE}/buz_kulesi_meta/maintenance?key=${FIREBASE_CONFIG.apiKey}`);
       if (maintRes.ok) {
         const mData = await maintRes.json();
         const rawM = mData?.fields?.payload?.stringValue;
-        if (rawM) {
-          try { maintenanceState = { ...maintenanceState, ...JSON.parse(rawM) }; } catch {}
-        }
+        if (rawM) { try { maintenanceState = { ...maintenanceState, ...JSON.parse(rawM) }; } catch {} }
       }
       if (enforceMaintenanceCheck()) return;
+
+      const priceRes = await fetch(`${FS_BASE}/buz_kulesi_meta/prices?key=${FIREBASE_CONFIG.apiKey}`);
+      if (priceRes.ok) {
+        const pData = await priceRes.json();
+        const rawP = pData?.fields?.payload?.stringValue;
+        if (rawP) {
+          try {
+            customPrices = JSON.parse(rawP) || {};
+            localStorage.setItem('buz_kulesi_prices_v1', JSON.stringify(customPrices));
+          } catch {}
+        }
+      }
 
       const res = await fetch(`${FS_BASE}/buz_kulesi_users?pageSize=200&key=${FIREBASE_CONFIG.apiKey}`);
       const st = document.getElementById('cloudStatusText');
@@ -1250,16 +1346,17 @@
           if (raw) { try { cloudList.push(JSON.parse(raw)); } catch {} }
         }
         if (cloudList.length > 0) {
+          // Eski kayıtlarda isMainAdmin bayrağı eksikse sadece ilk başlangıçta admin kullanıcısına ata,
+          // ama zaten isMainAdmin: true olan biri varsa ASLA yeni admin oluşturma!
           if (!cloudList.some(u => isMainAdminUser(u))) {
-            const adm = defaultSeed()[0];
-            cloudList.unshift(adm);
-            await saveSingleUserToCloud(adm);
+            const legacyAdm = cloudList.find(u => u.username && u.username.toLowerCase() === 'admin');
+            if (legacyAdm) legacyAdm.isMainAdmin = true;
           }
-          users = ensureMemberNumbers(cloudList);
+          users = ensureUserDefaults(cloudList);
           memoryUsers = users;
           try { localStorage.setItem(DB_KEY, JSON.stringify(users)); } catch {}
           if (currentUser) {
-            const refreshed = users.find(u => u.username === currentUser.username || (isMainAdminUser(u) && isMainAdminUser(currentUser)));
+            const refreshed = users.find(u => (isMainAdminUser(u) && isMainAdminUser(currentUser)) || u.username === currentUser.username);
             if (refreshed) {
               if (refreshed.banned) {
                 document.getElementById('btnLogout').click();
@@ -1268,6 +1365,13 @@
               }
               currentUser = refreshed;
               syncHud();
+            } else {
+              // Ana admin kendi hesabını sildiyse oturumu kapat
+              currentUser = null;
+              setSessionUsername(null);
+              appView.classList.add('hidden');
+              authView.classList.remove('hidden');
+              return;
             }
           }
         }
@@ -1364,7 +1468,7 @@
   });
 
   function enterApp(user) {
-    if (maintenanceState.active && !isMainAdminUser(user) && !user.maintBypass && !user.canMaint) {
+    if (maintenanceState.active && !isMainAdminUser(user) && !user.maintBypass && !getPermissions(user).canMaint) {
       enforceMaintenanceCheck();
       return;
     }
@@ -1398,7 +1502,7 @@
       const found = users.find(x => x.username && x.username.toLowerCase() === u && x.pass === p);
       if (!found) { err.textContent = 'Kullanıcı adı veya şifre hatalı!'; err.classList.remove('hidden'); return; }
       if (found.banned) { err.textContent = 'Bu hesap yönetici tarafından engellenmiştir.'; err.classList.remove('hidden'); return; }
-      if (maintenanceState.active && !isMainAdminUser(found) && !found.maintBypass && !found.canMaint) {
+      if (maintenanceState.active && !isMainAdminUser(found) && !found.maintBypass && !getPermissions(found).canMaint) {
         err.classList.add('hidden');
         enforceMaintenanceCheck();
         return;
@@ -1422,11 +1526,17 @@
       const err = document.getElementById('regError');
       if (u.length < 3 || p.length < 4) { err.textContent = 'Kullanıcı adı en az 3, şifre en az 4 karakter olmalı.'; err.classList.remove('hidden'); return; }
       if (users.some(x => x.username && x.username.toLowerCase() === u.toLowerCase())) { err.textContent = 'Bu kullanıcı adı zaten alınmış!'; err.classList.remove('hidden'); return; }
-      const nextNo = users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
+      // Eğer sistemde hiç Ana Admin yoksa (Ana Admin kendini sildiyse) ilk kayıt olan Ana Admin olur
+      const noMainAdminExists = !users.some(x => isMainAdminUser(x));
+      const nextNo = noMainAdminExists ? 0 : users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
       const newUser = {
-        username: u, pass: p, role: 'user', memberNo: nextNo, banned: false, isGold: false,
-        canMaint: false, maintBypass: false, selectedChar: 'pikachu',
-        points: 1000, exp: 0, bestFloor: 0, online: true, lastSeen: Date.now(),
+        username: u, pass: p, isMainAdmin: noMainAdminExists, memberNo: nextNo,
+        banned: false, isGold: noMainAdminExists,
+        canMaint: noMainAdminExists, maintBypass: noMainAdminExists,
+        selectedChar: 'default',
+        ownedChars: noMainAdminExists ? ['default', 'pikachu', 'gorilla', 'rabbit', 'dragon'] : ['default'],
+        ownedSkills: noMainAdminExists ? ['pika_s1', 'pika_s2', 'pika_p', 'gor_s1', 'gor_s2', 'gor_p', 'rab_s1', 'rab_s2', 'rab_p', 'drg_s1', 'drg_s2', 'drg_p'] : [],
+        points: noMainAdminExists ? 500000000 : 1000, exp: 0, bestFloor: 0, online: true, lastSeen: Date.now(),
         upgrades: { superJump: false, megaJump: false }, launches: { super: 1, mega: 0 },
         autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
       };
@@ -1442,8 +1552,7 @@
   document.getElementById('btnLogout').addEventListener('click', () => {
     leaveMpRoomSilent();
     game.running = false;
-    game.lollipopTime = 0;
-    game.bigStoneTime = 0;
+    game.lollipopTime = 0; game.bigStoneTime = 0;
     if (currentUser) {
       currentUser.online = false;
       saveUsers(users, currentUser);
@@ -1455,15 +1564,22 @@
   });
 
   function getActiveChar() {
-    const cid = currentUser?.selectedChar || 'pikachu';
-    return CHARACTERS[cid] || CHARACTERS.pikachu;
+    const cid = currentUser?.selectedChar || 'default';
+    return CHARACTERS[cid] || CHARACTERS.default;
+  }
+
+  function userHasSkill(skillId) {
+    if (!skillId || !currentUser) return false;
+    if (isMainAdminUser(currentUser)) return true;
+    return Array.isArray(currentUser.ownedSkills) && currentUser.ownedSkills.includes(skillId);
   }
 
   function syncHud() {
     if (!currentUser) return;
     const ch = getActiveChar();
     const isGold = Boolean(currentUser.isGold);
-    const noText = isMainAdminUser(currentUser) ? '#ADMİN' : `#${currentUser.memberNo || 1}`;
+    const isMain = isMainAdminUser(currentUser);
+    const noText = isMain ? '#ADMİN' : `#${currentUser.memberNo || 1}`;
     document.getElementById('hudCharEmoji').textContent = ch.emoji;
     document.getElementById('hudMemberNo').textContent = noText;
     document.getElementById('hudUsername').textContent = currentUser.username;
@@ -1476,22 +1592,36 @@
     document.getElementById('ovCharName').textContent = `${ch.emoji} ${ch.name}`;
     document.getElementById('ovIcon').textContent = ch.emoji;
 
-    // Yetenek butonları
+    // Yetenek butonları (Sadece satın alınmış yetenekler aktif olur)
+    const hasS1 = userHasSkill(ch.skill1.id);
+    const hasS2 = userHasSkill(ch.skill2.id);
+    const hasPas = userHasSkill(ch.passive.id);
+
     const s1 = document.getElementById('btnSkill1');
     const s2 = document.getElementById('btnSkill2');
-    s1.textContent = game.skill1Cd > 0 ? `${ch.skill1.name} (${Math.ceil(game.skill1Cd)}s)` : ch.skill1.name;
-    s1.disabled = !game.running || game.skill1Cd > 0;
-    s2.textContent = game.skill2Cd > 0 ? `${ch.skill2.name} (${Math.ceil(game.skill2Cd)}s)` : ch.skill2.name;
-    s2.disabled = !game.running || game.skill2Cd > 0;
-    document.getElementById('passiveSkillBadge').textContent = `Pasif: ${ch.passive.split('(')[0].trim()}`;
+    if (ch.id === 'default') {
+      s1.textContent = '🔒 Yetenek 1 (Karakter Al)';
+      s2.textContent = '🔒 Yetenek 2 (Karakter Al)';
+      s1.disabled = true; s2.disabled = true;
+      document.getElementById('passiveSkillBadge').textContent = 'Pasif: Yok';
+    } else {
+      s1.textContent = !hasS1 ? `🔒 ${ch.skill1.name}` : (game.skill1Cd > 0 ? `${ch.skill1.name} (${Math.ceil(game.skill1Cd)}s)` : ch.skill1.name);
+      s1.disabled = !hasS1 || !game.running || game.skill1Cd > 0;
+      s2.textContent = !hasS2 ? `🔒 ${ch.skill2.name}` : (game.skill2Cd > 0 ? `${ch.skill2.name} (${Math.ceil(game.skill2Cd)}s)` : ch.skill2.name);
+      s2.disabled = !hasS2 || !game.running || game.skill2Cd > 0;
+      document.getElementById('passiveSkillBadge').textContent = hasPas
+        ? `Pasif: ${ch.passive.name.split('(')[0].trim()}`
+        : 'Pasif: 🔒 Kilitli';
+    }
 
     const perms = getPermissions(currentUser);
+    const roleLabel = isMain ? '👑 Ana Admin' : (currentUser.customRoleTitle || (perms.canMaint ? '🔧 Bakım Yetkili' : ''));
     const badge = document.getElementById('hudAdminBadge');
-    badge.textContent = isMainAdminUser(currentUser) ? '👑 Ana Admin' : (ROLE_LABELS[currentUser.role] || '');
-    badge.classList.toggle('hidden', !perms.isStaff && !perms.canMaint);
+    badge.textContent = roleLabel;
+    badge.classList.toggle('hidden', !perms.isStaff);
     const admBtn = document.getElementById('btnAdmin');
-    admBtn.textContent = isMainAdminUser(currentUser) ? '👑 Yönetim' : (perms.isStaff ? ROLE_LABELS[currentUser.role] : '🔧 Bakım');
-    admBtn.classList.toggle('hidden', !perms.isStaff && !perms.canMaint);
+    admBtn.textContent = isMain ? '👑 Yönetim' : `🛡️ ${roleLabel || 'Panel'}`;
+    admBtn.classList.toggle('hidden', !perms.isStaff);
 
     const totalLaunches = isGold ? '∞' : ((currentUser.launches?.super || 0) + (currentUser.launches?.mega || 0));
     document.getElementById('launchCharges').textContent = totalLaunches;
@@ -1524,42 +1654,62 @@
   function renderCharacterModal() {
     const grid = document.getElementById('charGrid');
     grid.innerHTML = '';
-    const curId = currentUser?.selectedChar || 'pikachu';
+    const curId = currentUser?.selectedChar || 'default';
+    const isMain = isMainAdminUser(currentUser);
+    const ownedChars = currentUser?.ownedChars || ['default'];
+
     Object.values(CHARACTERS).forEach(ch => {
+      const unlocked = isMain || ch.free || ownedChars.includes(ch.id);
+      const s1Open = userHasSkill(ch.skill1.id);
+      const s2Open = userHasSkill(ch.skill2.id);
+      const pasOpen = userHasSkill(ch.passive.id);
+
       const card = document.createElement('div');
-      card.className = `list-card ${curId === ch.id ? 'selected' : ''}`;
+      card.className = 'list-card';
       card.style.borderColor = curId === ch.id ? ch.color : '#1e293b';
       card.innerHTML = `
         <div class="list-card-row">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:28px;">${ch.emoji}</span>
             <div>
-              <div style="font-size:14px;font-weight:900;color:${ch.color};">${ch.name}</div>
-              <div style="font-size:10px;color:#94a3b8;">Uzmanlık: ${ch.specialty}</div>
+              <div style="font-size:14px;font-weight:900;color:${ch.color};">${ch.name} ${!unlocked ? '🔒' : ''}</div>
+              <div style="font-size:10px;color:#94a3b8;">${ch.specialty}</div>
             </div>
           </div>
-          <button data-pick-char="${ch.id}" type="button" class="btn act-btn ${curId === ch.id ? 'act-green' : 'act-sky'}">
-            ${curId === ch.id ? 'Seçili ✓' : 'Seç'}
-          </button>
+          ${unlocked
+            ? `<button data-pick-char="${ch.id}" type="button" class="btn act-btn ${curId === ch.id ? 'act-green' : 'act-sky'}">${curId === ch.id ? 'Seçili ✓' : 'Kuşan'}</button>`
+            : `<button data-goto-mkt="chars" type="button" class="btn act-btn act-amber">🛒 Marketten Al</button>`
+          }
         </div>
-        <div style="font-size:11px;color:#e2e8f0;background:#0f172a;padding:7px 9px;border-radius:10px;line-height:1.45;">
-          <div><strong>1. ${ch.skill1.name}:</strong> ${ch.skill1.desc}</div>
-          <div><strong>2. ${ch.skill2.name}:</strong> ${ch.skill2.desc}</div>
-          <div style="color:#a5b4fc;"><strong>3. Pasif:</strong> ${ch.passive}</div>
-        </div>
+        ${ch.id !== 'default' ? `
+          <div style="font-size:11px;color:#e2e8f0;background:#0f172a;padding:7px 9px;border-radius:10px;line-height:1.45;">
+            <div><strong>1. ${ch.skill1.name}:</strong> ${s1Open ? '<span style="color:#34d399;">Açık ✓</span>' : '<span style="color:#fca5af;">🔒 Marketten Aç</span>'} — ${ch.skill1.desc}</div>
+            <div><strong>2. ${ch.skill2.name}:</strong> ${s2Open ? '<span style="color:#34d399;">Açık ✓</span>' : '<span style="color:#fca5af;">🔒 Marketten Aç</span>'} — ${ch.skill2.desc}</div>
+            <div style="color:#a5b4fc;"><strong>3. Pasif:</strong> ${pasOpen ? '<span style="color:#34d399;">Açık ✓</span>' : '<span style="color:#fca5af;">🔒 Marketten Aç</span>'} — ${ch.passive.name}</div>
+          </div>
+        ` : ''}
       `;
       grid.appendChild(card);
     });
   }
 
   document.getElementById('charGrid').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-pick-char]');
-    if (!btn || !currentUser) return;
-    currentUser.selectedChar = btn.dataset.pickChar;
-    saveUsers(users, currentUser);
-    syncHud();
-    renderCharacterModal();
-    showToast(`${CHARACTERS[currentUser.selectedChar].name} seçildi!`);
+    const pickBtn = e.target.closest('button[data-pick-char]');
+    if (pickBtn && currentUser) {
+      currentUser.selectedChar = pickBtn.dataset.pickChar;
+      saveUsers(users, currentUser);
+      syncHud();
+      renderCharacterModal();
+      showToast(`${CHARACTERS[currentUser.selectedChar].name} seçildi!`);
+      return;
+    }
+    const mktBtn = e.target.closest('button[data-goto-mkt]');
+    if (mktBtn) {
+      document.getElementById('charModal').classList.add('hidden');
+      currentMarketTab = mktBtn.dataset.gotoMkt;
+      renderMarket();
+      marketModal.classList.remove('hidden');
+    }
   });
 
   document.getElementById('btnCharSelect').addEventListener('click', () => { renderCharacterModal(); document.getElementById('charModal').classList.remove('hidden'); });
@@ -1651,20 +1801,35 @@
 
   // --- Market ---
   const marketModal = document.getElementById('marketModal');
+  document.querySelectorAll('button[data-mkt-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentMarketTab = btn.dataset.mktTab;
+      renderMarket();
+    });
+  });
+
   function renderMarket() {
     if (!currentUser) return;
     const isGold = Boolean(currentUser.isGold);
+    const isMain = isMainAdminUser(currentUser);
     document.getElementById('marketPoints').textContent = `${currentUser.points.toLocaleString('tr-TR')} 🪙`;
     const list = document.getElementById('marketList');
     list.innerHTML = '';
 
-    MARKET_ITEMS.forEach(item => {
+    const items = currentMarketTab === 'all' ? MARKET_ITEMS : MARKET_ITEMS.filter(x => x.cat === currentMarketTab);
+    items.forEach(item => {
+      const price = getItemPrice(item);
+      const ownedChar = item.type === 'char' && (isMain || currentUser.ownedChars.includes(item.charId));
+      const ownedSkill = item.type === 'skill' && (isMain || currentUser.ownedSkills.includes(item.skillKey));
       const ownedGold = item.id === 'goldMember' && isGold;
       const ownedPerm = item.type === 'permanent' && (isGold || currentUser.upgrades[item.id]);
-      const disabled = ownedGold || ownedPerm;
+      const missingReqChar = item.type === 'skill' && !isMain && !currentUser.ownedChars.includes(item.reqChar);
+      const disabled = ownedChar || ownedSkill || ownedGold || ownedPerm;
 
       let countText = 'Kalıcı';
-      if (item.id === 'goldMember') countText = isGold ? 'AKTİF 👑' : 'VIP Paket';
+      if (item.type === 'char') countText = ownedChar ? 'Sahipsin ✓' : 'Karakter';
+      else if (item.type === 'skill') countText = ownedSkill ? 'Açık ✓' : (missingReqChar ? `Önce ${CHARACTERS[item.reqChar].name} Al` : 'Özel Yetenek');
+      else if (item.id === 'goldMember') countText = isGold ? 'AKTİF 👑' : 'VIP Paket';
       else if (isGold) countText = 'Stok: ∞ (GOLD)';
       else if (item.id === 'revive') countText = `Stok: ${currentUser.revives || 0}`;
       else if (item.id === 'bigStone') countText = `Stok: ${currentUser.bigStones || 0}`;
@@ -1690,7 +1855,7 @@
             </div>
           </div>
           <button data-buy="${item.id}" type="button" ${disabled ? 'disabled' : ''} class="btn act-btn ${disabled ? '' : item.id === 'goldMember' ? 'act-gold' : 'act-amber'}" style="padding:8px 10px;flex-shrink:0;">
-            ${disabled ? 'Aktif' : `${item.cost.toLocaleString('tr-TR')} 🪙`}
+            ${disabled ? 'Açık' : `${price.toLocaleString('tr-TR')} 🪙`}
           </button>
         </div>
       `;
@@ -1703,20 +1868,35 @@
     if (!btn || btn.disabled || !currentUser) return;
     const item = MARKET_ITEMS.find(x => x.id === btn.dataset.buy);
     if (!item) return;
-    if (currentUser.points < item.cost) { showToast('Yetersiz puan!'); return; }
+    const price = getItemPrice(item);
 
-    if (item.id === 'goldMember') {
+    if (item.type === 'skill' && !isMainAdminUser(currentUser) && !currentUser.ownedChars.includes(item.reqChar)) {
+      showToast(`Önce ${CHARACTERS[item.reqChar].name} karakterini satın almalısın!`);
+      return;
+    }
+    if (currentUser.points < price) { showToast('Yetersiz puan!'); return; }
+
+    if (item.type === 'char') {
+      if (currentUser.ownedChars.includes(item.charId)) return;
+      currentUser.points -= price;
+      currentUser.ownedChars.push(item.charId);
+      currentUser.selectedChar = item.charId;
+    } else if (item.type === 'skill') {
+      if (currentUser.ownedSkills.includes(item.skillKey)) return;
+      currentUser.points -= price;
+      currentUser.ownedSkills.push(item.skillKey);
+    } else if (item.id === 'goldMember') {
       if (currentUser.isGold) return;
-      currentUser.points -= item.cost;
+      currentUser.points -= price;
       currentUser.isGold = true;
       currentUser.upgrades.superJump = true;
       currentUser.upgrades.megaJump = true;
     } else if (item.type === 'permanent') {
       if (currentUser.upgrades[item.id]) return;
-      currentUser.points -= item.cost;
+      currentUser.points -= price;
       currentUser.upgrades[item.id] = true;
     } else {
-      currentUser.points -= item.cost;
+      currentUser.points -= price;
       if (item.id === 'revive') currentUser.revives = (currentUser.revives || 0) + 1;
       else if (item.id === 'bigStone') currentUser.bigStones = (currentUser.bigStones || 0) + 1;
       else if (item.id === 'hammer') currentUser.hammers = (currentUser.hammers || 0) + 1;
@@ -1762,7 +1942,48 @@
   });
   document.getElementById('closeLeaderBtn').addEventListener('click', () => document.getElementById('leaderModal').classList.add('hidden'));
 
-  // --- Admin & Maintenance Panel ---
+  // --- Admin, Market Fiyat Yönetimi & Özel Yetki Oluşturucu ---
+  function renderPriceEditor() {
+    const box = document.getElementById('priceEditorList');
+    box.innerHTML = '';
+    MARKET_ITEMS.forEach(item => {
+      const curPrice = getItemPrice(item);
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0f172a;padding:5px 8px;border-radius:9px;';
+      row.innerHTML = `
+        <span style="font-size:11px;font-weight:800;color:#e2e8f0;flex:1;">${item.name}</span>
+        <input data-price-inp="${item.id}" type="number" value="${curPrice}" style="width:115px;padding:4px 7px;border-radius:7px;background:#020617;border:1px solid #334155;color:#fcd34d;font-size:11px;font-weight:800;" />
+        <button data-save-price="${item.id}" type="button" class="btn act-btn act-green">Kaydet</button>
+      `;
+      box.appendChild(row);
+    });
+  }
+
+  document.getElementById('btnTogglePriceBox').addEventListener('click', () => {
+    const box = document.getElementById('priceManageBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) renderPriceEditor();
+  });
+
+  document.getElementById('priceEditorList').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-save-price]');
+    if (!btn || !isMainAdminUser(currentUser)) return;
+    const itemId = btn.dataset.savePrice;
+    const inp = document.querySelector(`input[data-price-inp="${itemId}"]`);
+    const val = Math.max(0, parseInt(inp.value, 10) || 0);
+    customPrices[itemId] = val;
+    await saveCustomPricesToCloud();
+    showToast(`Fiyat ${val.toLocaleString('tr-TR')} 🪙 olarak güncellendi!`);
+  });
+
+  document.getElementById('btnResetPrices').addEventListener('click', async () => {
+    if (!isMainAdminUser(currentUser)) return;
+    customPrices = {};
+    await saveCustomPricesToCloud();
+    renderPriceEditor();
+    showToast('Tüm market fiyatları varsayılana döndürüldü!');
+  });
+
   function renderMaintenanceBox() {
     document.getElementById('maintStateLabel').textContent = maintenanceState.active ? 'AKTİF (KİLİTLİ)' : 'KAPALI';
     document.getElementById('maintStateLabel').style.color = maintenanceState.active ? '#fda4af' : '#34d399';
@@ -1787,7 +2008,7 @@
     maintenanceState.endTime = document.getElementById('maintEndInput').value.trim() || 'Kısa süre içinde';
     await saveMaintenanceState(`${currentUser.username} bakım modunu AÇTI (${maintenanceState.reason})`);
     renderMaintenanceBox();
-    showToast('🔧 Bakım modu aktif! Normal oyuncular durduruldu.');
+    showToast('🔧 Bakım modu aktif!');
   });
 
   document.getElementById('btnEmergencyMaint').addEventListener('click', async () => {
@@ -1805,16 +2026,70 @@
     maintenanceState.active = false;
     await saveMaintenanceState(`${currentUser.username} bakım modunu KAPATTI.`);
     renderMaintenanceBox();
-    showToast('🔓 Bakım modu kapatıldı, oyun herkese açıldı!');
+    showToast('🔓 Bakım modu kapatıldı!');
+  });
+
+  // Özel Yetki Modalı
+  let editingRoleTarget = null;
+  function openCustomRoleModal(targetUser) {
+    editingRoleTarget = targetUser;
+    document.getElementById('roleTargetName').textContent = targetUser.username;
+    document.getElementById('customRoleTitleInput').value = targetUser.customRoleTitle || '';
+    const cp = targetUser.customPerms || {};
+    document.getElementById('permInbox').checked = Boolean(cp.inbox);
+    document.getElementById('permEvent').checked = Boolean(cp.event);
+    document.getElementById('permPoints').checked = Boolean(cp.points);
+    document.getElementById('permLevel').checked = Boolean(cp.level);
+    document.getElementById('permGold').checked = Boolean(cp.gold);
+    document.getElementById('permBanDelete').checked = Boolean(cp.banDelete);
+    document.getElementById('permMaint').checked = Boolean(cp.maint || targetUser.canMaint);
+    document.getElementById('permCreateUser').checked = Boolean(cp.createUser);
+    document.getElementById('customRoleModal').classList.remove('hidden');
+  }
+
+  document.getElementById('closeRoleModalBtn').addEventListener('click', () => document.getElementById('customRoleModal').classList.add('hidden'));
+
+  document.getElementById('btnSaveCustomRole').addEventListener('click', async () => {
+    if (!editingRoleTarget || !isMainAdminUser(currentUser)) return;
+    const title = document.getElementById('customRoleTitleInput').value.trim();
+    const permsObj = {
+      inbox: document.getElementById('permInbox').checked,
+      event: document.getElementById('permEvent').checked,
+      points: document.getElementById('permPoints').checked,
+      level: document.getElementById('permLevel').checked,
+      gold: document.getElementById('permGold').checked,
+      banDelete: document.getElementById('permBanDelete').checked,
+      maint: document.getElementById('permMaint').checked,
+      createUser: document.getElementById('permCreateUser').checked
+    };
+    const anyChecked = Object.values(permsObj).some(Boolean);
+    editingRoleTarget.customRoleTitle = title || (anyChecked ? 'Özel Yetkili' : '');
+    editingRoleTarget.customPerms = permsObj;
+    editingRoleTarget.canMaint = permsObj.maint;
+    await saveUsers(users, editingRoleTarget);
+    document.getElementById('customRoleModal').classList.add('hidden');
+    renderAdminUsers();
+    showToast(`${editingRoleTarget.username} yetkisi kaydedildi!`);
+  });
+
+  document.getElementById('btnClearCustomRole').addEventListener('click', async () => {
+    if (!editingRoleTarget || !isMainAdminUser(currentUser)) return;
+    editingRoleTarget.customRoleTitle = '';
+    editingRoleTarget.customPerms = {};
+    editingRoleTarget.canMaint = false;
+    await saveUsers(users, editingRoleTarget);
+    document.getElementById('customRoleModal').classList.add('hidden');
+    renderAdminUsers();
+    showToast(`${editingRoleTarget.username} yetkileri kaldırıldı.`);
   });
 
   function renderAdminUsers() {
     if (!currentUser) return;
     const perms = getPermissions(currentUser);
-    document.getElementById('adminPanelTitle').textContent = `${isMainAdminUser(currentUser) ? '👑 Ana Admin' : ROLE_LABELS[currentUser.role]} Paneli`;
+    document.getElementById('adminPanelTitle').textContent = `${perms.isMain ? '👑 Ana Admin' : (currentUser.customRoleTitle || 'Yetkili')} Paneli`;
+    document.getElementById('btnTogglePriceBox').classList.toggle('hidden', !perms.canPrices);
     document.getElementById('btnToggleMaintBox').classList.toggle('hidden', !perms.canMaint);
-    document.getElementById('adminCreateBox').classList.toggle('hidden', !perms.canRole);
-    document.getElementById('optRoleAdmin').classList.toggle('hidden', !perms.canAdminRole);
+    document.getElementById('adminCreateBox').classList.toggle('hidden', !perms.canCreateUser);
     document.getElementById('adminEventBox').classList.toggle('hidden', !perms.canEvent);
     document.getElementById('adminInboxWrap').classList.toggle('hidden', !perms.canInbox);
 
@@ -1830,23 +2105,23 @@
 
     const list = document.getElementById('adminUserList');
     list.innerHTML = '';
-    if (!perms.canPoints && !perms.canLevel && !perms.canBanDelete && !perms.canRole) {
-      list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Yetkin kapsamında etkinlik yayınlayabilir veya bildirimleri inceleyebilirsin.</div>';
+    if (!perms.canPoints && !perms.canLevel && !perms.canBanDelete && !perms.canRole && !perms.canGold) {
+      list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Atanan görevlerin kapsamında bildirimleri inceleyebilir, etkinlik yayınlayabilir veya bakımı yönetebilirsin.</div>';
       return;
     }
 
     const shown = adminFilterOnlineOnly ? users.filter(u => isUserOnline(u)) : users;
     shown.forEach(u => {
       const targetIsMain = isMainAdminUser(u);
-      const targetIsStaff = targetIsMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(u.role);
-      const isSelf = currentUser && u.username === currentUser.username;
+      const targetIsStaff = targetIsMain || hasCustomStaffRole(u);
 
-      // KURAL: Yetki verilen oyuncular aralarında birbirlerine müdahale edemez;
-      // Sadece Ana Admin bütün yetkili üyelere (ve kendisine) müdahale edebilir.
+      // KURAL: Ana Admin sınırsızdır (kendisi dahil herkese işlem yapar).
+      // Yetkililer ise aralarında birbirlerine müdahale edemez; sadece normal oyunculara işlem yapabilir.
       const canActOnTarget = perms.isMain ? true : (!targetIsMain && !targetIsStaff);
 
       const on = isUserOnline(u);
       const noStr = targetIsMain ? '#ADMİN' : `#${u.memberNo || 1}`;
+      const badgeLabel = targetIsMain ? '👑 Ana Admin' : (u.customRoleTitle || '👤 Oyuncu');
 
       const card = document.createElement('div');
       card.className = 'list-card';
@@ -1859,8 +2134,7 @@
               <span style="font-size:13px;font-weight:900;color:#fff;">${u.username}</span>
               <span class="online-dot ${on ? 'is-online' : 'is-offline'}">${on ? '🟢 Online' : '⚫ Çevrimdışı'}</span>
               ${u.isGold ? '<span class="badge-gold">GOLD</span>' : ''}
-              <span class="badge-role">${targetIsMain ? '👑 Ana Admin' : (ROLE_LABELS[u.role] || 'Oyuncu')}</span>
-              ${u.canMaint && !targetIsMain ? '<span class="badge-role" style="color:#67e8f9;">🔧 Bakım Yetkili</span>' : ''}
+              <span class="badge-role">${badgeLabel}</span>
               ${u.maintBypass && !targetIsMain ? '<span class="badge-role" style="color:#34d399;">🔑 Bakım İzinli</span>' : ''}
               ${u.banned ? '<span class="badge-role" style="color:#fda4af;border-color:#e11d48;background:rgba(225,29,72,0.2);">BANLI</span>' : ''}
             </div>
@@ -1885,16 +2159,13 @@
             <button data-adm="toggleGold" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-gold">${u.isGold ? 'GOLD Al' : '👑 GOLD'}</button>
           ` : ''}
           ${perms.isMain && !targetIsMain ? `
-            <button data-adm="toggleMaintAuth" data-u="${u.username}" type="button" class="btn act-btn act-amber">${u.canMaint ? 'Bakım Yetki Al' : '🔧 Bakım Yetki'}</button>
-            <button data-adm="toggleMaintBypass" data-u="${u.username}" type="button" class="btn act-btn act-green">${u.maintBypass ? 'Giriş İzni Al' : '🔑 Bakım Giriş İzni'}</button>
+            <button data-adm="customRole" data-u="${u.username}" type="button" class="btn act-btn act-indigo">🛡️ Özel Yetki Ver</button>
+            <button data-adm="toggleMaintBypass" data-u="${u.username}" type="button" class="btn act-btn act-green">${u.maintBypass ? 'Bakım İzni Al' : '🔑 Bakım İzni'}</button>
           ` : ''}
-          ${perms.canRole && !targetIsMain ? `
-            <button data-adm="cycleRole" data-u="${u.username}" type="button" ${!canActOnTarget || isSelf ? 'disabled' : ''} class="btn act-btn act-indigo">Yetki Değiştir</button>
-          ` : ''}
-          ${perms.canBanDelete && !targetIsMain ? `
-            <button data-adm="resetPass" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🔑 1234</button>
-            <button data-adm="toggleBan" data-u="${u.username}" type="button" ${!canActOnTarget || isSelf ? 'disabled' : ''} class="btn act-btn ${u.banned ? 'act-sky' : 'act-amber'}">${u.banned ? 'Ban Aç' : 'Banla'}</button>
-            <button data-adm="delete" data-u="${u.username}" type="button" ${!canActOnTarget || isSelf ? 'disabled' : ''} class="btn act-btn act-red">Sil</button>
+          ${perms.canBanDelete ? `
+            <button data-adm="resetPass" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-sky">🔑 Şifre Değiştir</button>
+            ${!targetIsMain ? `<button data-adm="toggleBan" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn ${u.banned ? 'act-sky' : 'act-amber'}">${u.banned ? 'Ban Aç' : 'Banla'}</button>` : ''}
+            <button data-adm="delete" data-u="${u.username}" type="button" ${!canActOnTarget ? 'disabled' : ''} class="btn act-btn act-red">Sil</button>
           ` : ''}
         </div>
       `;
@@ -1905,21 +2176,18 @@
   document.getElementById('btnFilterOnline').addEventListener('click', () => { adminFilterOnlineOnly = !adminFilterOnlineOnly; renderAdminUsers(); });
 
   document.getElementById('btnAdmCreateUser').addEventListener('click', async () => {
-    if (!currentUser) return;
-    const perms = getPermissions(currentUser);
-    if (!perms.canRole) return;
+    if (!currentUser || !getPermissions(currentUser).canCreateUser) return;
     const u = document.getElementById('admNewUser').value.trim();
     const pw = document.getElementById('admNewPass').value.trim();
-    let role = document.getElementById('admNewRole').value;
-    if (role === 'admin' && !perms.canAdminRole) role = 'coleader';
     if (u.length < 3 || pw.length < 4) { showToast('Ad en az 3, şifre en az 4 karakter olmalı.'); return; }
     await syncFromCloudIfEnabled(false);
     if (users.some(x => x.username && x.username.toLowerCase() === u.toLowerCase())) { showToast('Bu kullanıcı adı zaten var!'); return; }
     const nextNo = users.reduce((m, x) => (!isMainAdminUser(x) && (x.memberNo || 0) > m ? x.memberNo : m), 0) + 1;
     const nu = {
-      username: u, pass: pw, role, memberNo: nextNo, banned: false, isGold: false,
-      canMaint: false, maintBypass: false, selectedChar: 'pikachu',
-      points: 5000, exp: 0, bestFloor: 0, online: false, lastSeen: 0,
+      username: u, pass: pw, memberNo: nextNo, banned: false, isGold: false,
+      canMaint: false, maintBypass: false, selectedChar: 'default',
+      ownedChars: ['default'], ownedSkills: [],
+      points: 1000, exp: 0, bestFloor: 0, online: false, lastSeen: 0,
       upgrades: { superJump: false, megaJump: false }, launches: { super: 1, mega: 0 },
       autoJumps: 0, lollipops: 0, revives: 0, bigStones: 0, hammers: 0
     };
@@ -1928,7 +2196,7 @@
     document.getElementById('admNewUser').value = '';
     document.getElementById('admNewPass').value = '';
     renderAdminUsers();
-    showToast(`${u} (${ROLE_LABELS[role]}) oluşturuldu!`);
+    showToast(`${u} hesabı oluşturuldu!`);
   });
 
   document.getElementById('adminUserList').addEventListener('click', async e => {
@@ -1940,7 +2208,7 @@
     if (idx === -1) return;
     const target = users[idx];
     const targetIsMain = isMainAdminUser(target);
-    const targetIsStaff = targetIsMain || ['admin', 'coleader', 'commander', 'soldier', 'novice'].includes(target.role);
+    const targetIsStaff = targetIsMain || hasCustomStaffRole(target);
 
     if (!perms.isMain && (targetIsMain || targetIsStaff)) {
       showToast('Yetkili üyelere sadece Ana Admin müdahale edebilir!');
@@ -1965,8 +2233,11 @@
       syncHud(); renderAdminUsers();
       showToast(`Kullanıcı adı "${trimmed}" olarak güncellendi!`);
       return;
+    } else if (act === 'customRole' && perms.isMain && !targetIsMain) {
+      openCustomRoleModal(target);
+      return;
     } else if (act === 'setPts' && perms.canPoints) {
-      const val = prompt(`${targetName} için eklenecek puanı girin (eksi yazarsanız düşer):`, '10000');
+      const val = prompt(`${targetName} için eklenecek puanı girin (eksi yazarsanız düşer):`, '10000000');
       if (val === null) return;
       const num = parseInt(val.trim(), 10);
       if (!isNaN(num)) target.points = Math.max(0, target.points + num);
@@ -1981,23 +2252,29 @@
       target.exp = 0;
     } else if (act === 'toggleGold' && perms.canGold) {
       target.isGold = !target.isGold;
-    } else if (act === 'toggleMaintAuth' && perms.isMain && !targetIsMain) {
-      target.canMaint = !target.canMaint;
-      await saveMaintenanceState(`${currentUser.username}, ${targetName} bakım yetkisini ${target.canMaint ? 'VERDİ' : 'KALDIRDI'}.`);
     } else if (act === 'toggleMaintBypass' && perms.isMain && !targetIsMain) {
       target.maintBypass = !target.maintBypass;
       await saveMaintenanceState(`${currentUser.username}, ${targetName} bakım giriş iznini ${target.maintBypass ? 'AÇTI' : 'KAPATTI'}.`);
-    } else if (act === 'cycleRole' && perms.canRole && !targetIsMain) {
-      const order = perms.canAdminRole ? ['user', 'novice', 'soldier', 'commander', 'coleader', 'admin'] : ['user', 'novice', 'soldier', 'commander', 'coleader'];
-      target.role = order[(order.indexOf(target.role) + 1) % order.length];
-    } else if (act === 'resetPass' && perms.canBanDelete && !targetIsMain) {
-      target.pass = '1234';
-      showToast(`${targetName} şifresi 1234 yapıldı.`);
-    } else if (act === 'toggleBan' && perms.canBanDelete && !targetIsMain && target.username !== currentUser.username) {
+    } else if (act === 'resetPass' && perms.canBanDelete) {
+      const np = prompt(`${targetName} için yeni şifreyi girin:`, '1234');
+      if (!np || np.trim().length < 4) { showToast('Şifre en az 4 karakter olmalı.'); return; }
+      target.pass = np.trim();
+      showToast(`${targetName} şifresi güncellendi.`);
+    } else if (act === 'toggleBan' && perms.canBanDelete && !targetIsMain) {
       target.banned = !target.banned;
-    } else if (act === 'delete' && perms.canBanDelete && !targetIsMain && target.username !== currentUser.username) {
+    } else if (act === 'delete' && perms.canBanDelete) {
+      if (targetIsMain && !confirm('DİKKAT: Ana Admin hesabını silmek üzeresin! Emin misin?')) return;
       users.splice(idx, 1);
       await deleteUserFromCloud(targetName);
+      if (target === currentUser) {
+        currentUser = null;
+        setSessionUsername(null);
+        document.getElementById('adminModal').classList.add('hidden');
+        appView.classList.add('hidden');
+        authView.classList.remove('hidden');
+        showToast('Hesabın silindi.');
+        return;
+      }
       await saveUsers(users);
       syncHud(); renderAdminUsers();
       showToast('Hesap silindi.');
@@ -2013,7 +2290,7 @@
   document.getElementById('btnAdmin').addEventListener('click', async () => {
     if (!currentUser) return;
     const perms = getPermissions(currentUser);
-    if (!perms.isStaff && !perms.canMaint) return;
+    if (!perms.isStaff) return;
     adminFilterOnlineOnly = false;
     await syncFromCloudIfEnabled(perms.canInbox);
     renderAdminUsers();
@@ -2144,8 +2421,8 @@
     teamA.innerHTML = ''; teamB.innerHTML = '';
 
     r.players.forEach(p => {
-      const isAdm = p.isMainAdmin || p.role === 'admin' || p.username.toLowerCase() === 'admin';
-      const chEmoji = CHARACTERS[p.charId]?.emoji || '⚡';
+      const isAdm = p.isMainAdmin === true;
+      const chEmoji = CHARACTERS[p.charId]?.emoji || '🧊';
       const slot = document.createElement('div');
       slot.className = `mp-slot ${isAdm ? 'admin-blink' : ''}`;
       slot.innerHTML = `
@@ -2206,9 +2483,8 @@
       const countB = r.players.filter(p => p.team === 'B').length;
       r.players.push({
         username: currentUser.username,
-        role: currentUser.role,
         isMainAdmin: isMainAdminUser(currentUser),
-        charId: currentUser.selectedChar || 'pikachu',
+        charId: currentUser.selectedChar || 'default',
         team: countA <= countB ? 'A' : 'B',
         color: freeColor,
         ready: false,
@@ -2258,8 +2534,8 @@
       id: code, host: currentUser.username, password: pw, status: 'waiting',
       updatedAt: Date.now(), actionEvent: null,
       players: [{
-        username: currentUser.username, role: currentUser.role, isMainAdmin: isMainAdminUser(currentUser),
-        charId: currentUser.selectedChar || 'pikachu', team: 'A', color: MP_COLORS[0],
+        username: currentUser.username, isMainAdmin: isMainAdminUser(currentUser),
+        charId: currentUser.selectedChar || 'default', team: 'A', color: MP_COLORS[0],
         ready: true, floor: 0, x: 180, alive: true
       }]
     };
@@ -2380,7 +2656,6 @@
     camY: 0, autoScrollSpeed: 0, floor: 0, earnedPoints: 0,
     combo: 0, comboTimer: 0,
     lollipopTime: 0, lollipopTrail: 0, bigStoneTime: 0,
-    // Character states & cooldowns
     skill1Cd: 0, skill2Cd: 0,
     shieldTime: 0, speedBoostTime: 0, ironSkinTime: 0, stunTime: 0,
     airJumpsLeft: 1,
@@ -2394,7 +2669,7 @@
     let cleared = 0;
     for (const pl of game.platforms) {
       if (pl.floor > game.floor && pl.floor <= game.floor + 8 && pl.vx !== 0) {
-        pl.vx = 0; // Hareketli engeli sabit güvenli taşa dönüştür
+        pl.vx = 0;
         pl.spec = { ...pl.spec, color: '#fbbf24' };
         cleared++;
         for (let i = 0; i < 8; i++) {
@@ -2409,24 +2684,21 @@
   function activateSkill1() {
     if (!game.running || game.skill1Cd > 0) return;
     const ch = getActiveChar();
+    if (!userHasSkill(ch.skill1.id)) { showToast('Bu yeteneği önce marketten açmalısın!'); return; }
     game.skill1Cd = ch.skill1.cd;
     sfx.play('skill');
     if (ch.id === 'pikachu') {
-      // Yıldırım: Rakipleri 5 sn sersemletir & yukarı ivme verir
       sendMpAction('lightning');
       game.player.vy = Math.min(game.player.vy, -640);
       showToast('⚡ YILDIRIM! Rakipler 5 saniye sersemletildi!');
     } else if (ch.id === 'gorilla') {
-      // Dev Yumruk: Önündeki engelleri parçalar
       const c = destroyNearbyObstacles(3);
       game.player.vy = Math.min(game.player.vy, -620);
       showToast(`👊 DEV YUMRUK! ${c} engel parçalandı!`);
     } else if (ch.id === 'rabbit') {
-      // Süper Hız: 4 saniye çok hızlı hareket
       game.speedBoostTime = 4;
       showToast('💨 SÜPER HIZ aktif (4 saniye)!');
     } else if (ch.id === 'dragon') {
-      // Alev Topu: Önündeki engellere ateş topu fırlatır
       const c = destroyNearbyObstacles(4);
       game.player.vy = Math.min(game.player.vy, -680);
       showToast(`🔥 ALEV TOPU! ${c} engel yok edildi!`);
@@ -2437,24 +2709,21 @@
   function activateSkill2() {
     if (!game.running || game.skill2Cd > 0) return;
     const ch = getActiveChar();
+    if (!userHasSkill(ch.skill2.id)) { showToast('Bu yeteneği önce marketten açmalısın!'); return; }
     game.skill2Cd = ch.skill2.cd;
     sfx.play('skill');
     if (ch.id === 'pikachu') {
-      // Elektrik Kalkanı: 3 saniye engellerden korunma
       game.shieldTime = 3;
       showToast('🛡️ ELEKTRİK KALKANI aktif (3 saniye)!');
     } else if (ch.id === 'gorilla') {
-      // Demir Deri: 5 saniye koruma ve genişletilmiş platform dengesi
       game.ironSkinTime = 5;
       showToast('🛡️ DEMİR DERİ aktif (5 saniye)!');
     } else if (ch.id === 'rabbit') {
-      // Havada Yön Değiştirme: Havada anında yön çevirip sıçrar
       game.player.facing *= -1;
       game.player.vx = game.player.facing * 430;
       game.player.vy = -560;
       showToast('🔄 HAVADA YÖN DEĞİŞTİRİLDİ!');
     } else if (ch.id === 'dragon') {
-      // Ateş Patlaması: Çevredeki engelleri toplu temizler + roket sıçraması
       destroyNearbyObstacles(10);
       ensurePlatformsUpTo(game.floor + 40);
       game.player.vy = -920;
@@ -2517,7 +2786,7 @@
     game.lollipopTime = 0; game.bigStoneTime = 0;
     game.skill1Cd = 0; game.skill2Cd = 0;
     game.shieldTime = 0; game.speedBoostTime = 0; game.ironSkinTime = 0; game.stunTime = 0;
-    game.airJumpsLeft = getActiveChar().id === 'pikachu' ? 1 : 0;
+    game.airJumpsLeft = userHasSkill('pika_p') && getActiveChar().id === 'pikachu' ? 1 : 0;
     game.camY = -game.h + 90;
     game.floor = 0; game.earnedPoints = 0; game.combo = 0; game.comboTimer = 0;
     game.platforms = []; game.coins = []; game.particles = [];
@@ -2620,9 +2889,8 @@
     const p = game.player;
     const ch = getActiveChar();
 
-    // Pikaçu Pasifi: Havada Çift Zıplama
     if (!p.onGround) {
-      if (ch.id === 'pikachu' && game.airJumpsLeft > 0) {
+      if (ch.id === 'pikachu' && userHasSkill('pika_p') && game.airJumpsLeft > 0) {
         game.airJumpsLeft--;
       } else {
         return;
@@ -2632,11 +2900,11 @@
     let mult = 1.0;
     if (currentUser?.isGold || currentUser?.upgrades?.superJump) mult += 0.22;
     if (currentUser?.isGold || currentUser?.upgrades?.megaJump) mult += 0.45;
-    if (ch.id === 'gorilla') mult += 0.20; // Goril Pasifi: Güçlü Zıplama
-    if (ch.id === 'dragon') mult += 0.15;  // Ejderha Öfkesi güç bonusu
+    if (ch.id === 'gorilla' && userHasSkill('gor_p')) mult += 0.20;
+    if (ch.id === 'dragon' && userHasSkill('drg_p')) mult += 0.15;
 
     p.vy = -(560 * mult + Math.min(220, Math.abs(p.vx) * 0.48));
-    if (ch.id === 'rabbit') p.vx *= 1.28; // Tavşan Pasifi: Uzun Zıplama
+    if (ch.id === 'rabbit' && userHasSkill('rab_p')) p.vx *= 1.28;
     p.onGround = false;
     sfx.play('jump');
     for (let i = 0; i < 6; i++) {
@@ -2697,7 +2965,7 @@
 
   function getActivePointsMultiplier() {
     const goldMult = currentUser?.isGold ? 10 : 1;
-    const dragonBonus = getActiveChar().id === 'dragon' ? 1.5 : 1;
+    const dragonBonus = (getActiveChar().id === 'dragon' && userHasSkill('drg_p')) ? 1.5 : 1;
     return goldMult * livePointsMult * dragonBonus;
   }
 
@@ -2710,7 +2978,6 @@
     const p = game.player;
     const ch = getActiveChar();
 
-    // Cooldown & buff timers
     let hudDirty = false;
     if (game.skill1Cd > 0) { game.skill1Cd = Math.max(0, game.skill1Cd - dt); hudDirty = true; }
     if (game.skill2Cd > 0) { game.skill2Cd = Math.max(0, game.skill2Cd - dt); hudDirty = true; }
@@ -2722,7 +2989,7 @@
     if (hudDirty) syncHud();
 
     const lollipopActive = game.lollipopTime > 0;
-    const speedMult = game.speedBoostTime > 0 ? 1.65 : (ch.id === 'rabbit' ? 1.15 : 1.0);
+    const speedMult = game.speedBoostTime > 0 ? 1.65 : (ch.id === 'rabbit' ? 1.12 : 1.0);
     const accel = 1650 * speedMult, maxVx = 390 * speedMult;
 
     if (game.stunTime > 0) {
@@ -2793,7 +3060,7 @@
         if (p.x + p.r * 0.6 >= pl.x && p.x - p.r * 0.6 <= pl.x + pl.w) {
           if (prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
             p.y = pl.y - p.r; p.vy = 0; p.onGround = true;
-            game.airJumpsLeft = ch.id === 'pikachu' ? 1 : 0;
+            game.airJumpsLeft = (ch.id === 'pikachu' && userHasSkill('pika_p')) ? 1 : 0;
 
             const eff = pl.spec?.effect || 'none';
             if (game.shieldTime <= 0 && game.ironSkinTime <= 0) {
@@ -3021,7 +3288,7 @@
     document.getElementById('btnSound').textContent = sfx.muted ? '🔇' : '🔊';
   });
 
-  // --- Main Loop & Kota Dostu Akıllı Senkronizasyon (60 sn Genel / 5 sn Aktif MP) ---
+  // --- Main Loop & Kota Dostu Akıllı Senkronizasyon ---
   let lastT = 0, hbTick = 0;
   function loop(ts) {
     if (!lastT) lastT = ts;
@@ -3033,7 +3300,6 @@
       hbTick += dt;
       if (hbTick > 55) {
         hbTick = 0;
-        // 10 dakika hareketsiz kalan oyuncuyu otomatik uyku moduna alıp Firebase bağlantısını kes
         if (Date.now() - lastActivityAt > 600000 && !game.running) {
           document.getElementById('btnLogout').click();
           showToast('10 dakika hareketsiz kalındığı için otomatik çıkış yapıldı.');
@@ -3050,14 +3316,12 @@
   window.addEventListener('resize', resizeCanvas);
 
   if (CLOUD_ENABLED) {
-    // 1. Genel arka plan senkronizasyonu: 60 saniyede bir (Firebase 429 kotasını %96 korur)
     setInterval(async () => {
       if (document.hidden) return;
       await syncFromCloudIfEnabled(false);
       if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminUsers();
     }, 60000);
 
-    // 2. Sadece aktif Multiplayer odası / maçı içindeyken 5 saniyelik senkronizasyon
     setInterval(async () => {
       if (document.hidden || !mpState.roomId || !currentUser) return;
       const freshRoom = await fetchRoomById(mpState.roomId);
