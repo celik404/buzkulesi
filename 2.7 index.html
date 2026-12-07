@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buz Kulesi — v2.7 Sürüm Notları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: rgba(15, 25, 46, 0.72);
+      --border-glow: rgba(56, 189, 248, 0.25);
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, #070d19 0%, #0c162c 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 40px 20px;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 44px;
+      padding: 36px 24px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.65));
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .version-badge span.dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 16px;
+      padding: 26px 28px;
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--card-accent, var(--accent-cyan));
+      opacity: 0.85;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .icon-box {
+      flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .feature-content {
+      flex: 1;
+    }
+
+    .feature-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .feature-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-core { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-profile { background: rgba(129, 140, 248, 0.15); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.3); }
+    .tag-boss { background: rgba(251, 113, 133, 0.15); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.3); }
+    .tag-evo { background: rgba(251, 191, 36, 0.15); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .tag-pvp { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
+
+    .feature-desc {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(15, 23, 42, 0.85);
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 600px) {
+      .feature-card {
+        flex-direction: column;
+        padding: 22px 20px;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="version-badge">
+        <span class="dot"></span>
+        Güncelleme Notları • v2.7
+      </div>
+      <h1>v2.7 Sürümünde Entegre Edilen Yenilikler</h1>
+      <p class="subtitle">Altyapı senkronizasyonu, karakter gelişimi, sunucu geneli Boss etkinlikleri ve canlı oyuncu düelloları yayında.</p>
+    </header>
+
+    <main class="features-grid">
+      <!-- 1. Atomik Senkronizasyon Motoru -->
+      <article class="feature-card" style="--card-accent: #38bdf8;">
+        <div class="icon-box">⚡</div>
+        <div class="feature-content">
+          <div class="feature-header">
+            <h2 class="feature-title">Atomik Senkronizasyon Motoru</h2>
+            <span class="tag tag-core">Altyapı &amp; Güvenlik</span>
+          </div>
+          <p class="feature-desc">
+            Tüm oyuncu objesini üzerine yazmak yerine yalnızca değişen alanları güncelleyen <code>update()</code> ve puan işlemlerinde çakışmayı önleyen <code>transaction()</code> mimarisi uygulandı. Admin veya görevli puan ya da yetki verdiğinde oyuncunun ekranı eski veriyi geri basmaz.
+          </p>
+        </div>
+      </article>
+
+      <!-- 2. Oyuncu Üyelik & Profil Paneli -->
+      <article class="feature-card" style="--card-accent: #818cf8;">
+        <div class="icon-box">🪪</div>
+        <div class="feature-content">
+          <div class="feature-header">
+            <h2 class="feature-title">Oyuncu Üyelik &amp; Profil Paneli</h2>
+            <span class="tag tag-profile">Hesap &amp; İlerleme</span>
+          </div>
+          <p class="feature-desc">
+            Seviye (Level), kıdem, rozetler, aktif görev ilerlemesi ve rekor kat bilgilerini gösteren; görünür isim, şifre ve isteğe bağlı e-posta güncellemesi yapılabilen kişisel panel eklendi.
+          </p>
+        </div>
+      </article>
+
+      <!-- 3. Canlı Etkinlik & Boss Savaşları -->
+      <article class="feature-card" style="--card-accent: #fb7185;">
+        <div class="icon-box">🐉</div>
+        <div class="feature-content">
+          <div class="feature-header">
+            <h2 class="feature-title">Canlı Etkinlik &amp; Boss Savaşları</h2>
+            <span class="tag tag-boss">Sunucu Etkinliği</span>
+          </div>
+          <p class="feature-desc">
+            Admin panelinden tek tuşla başlatılabilen sunucu geneli Boss sistemi entegre edildi; tırmanılan her kat Boss'un canını azaltır ve son vuruşu yapan oyuncu büyük puan havuzunu kazanır.
+          </p>
+        </div>
+      </article>
+
+      <!-- 4. Karakter Geliştirme & Evrim -->
+      <article class="feature-card" style="--card-accent: #fbbf24;">
+        <div class="icon-box">✨</div>
+        <div class="feature-content">
+          <div class="feature-header">
+            <h2 class="feature-title">Karakter Geliştirme &amp; Evrim (Min. 1B Puan)</h2>
+            <span class="tag tag-evo">Lv.100 Evrim</span>
+          </div>
+          <p class="feature-desc">
+            Karakterler minimum 1B puandan başlayan kademeli maliyetlerle maksimum oyun seviyesine (Lv.100) kadar yükseltilebilir. Seviye arttıkça karakterin etrafındaki aura parlar/renk değiştirir ve puan çarpanı katlanır.
+          </p>
+        </div>
+      </article>
+
+      <!-- 5. Canlı İddia / Meydan Okuma -->
+      <article class="feature-card" style="--card-accent: #34d399;">
+        <div class="icon-box">⚔️</div>
+        <div class="feature-content">
+          <div class="feature-header">
+            <h2 class="feature-title">Canlı İddia / Meydan Okuma (Wager Duel)</h2>
+            <span class="tag tag-pvp">5B – 1T PvP</span>
+          </div>
+          <p class="feature-desc">
+            Çevrimiçi oyunculara 5B'den 1T'ye kadar puan ortaya koyarak düello daveti gönderme ve ilk düşenin kaybedip tüm havuzu rakibine devretmesi mekaniği eklendi.
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Buz Kulesi • v2.7 Sürüm Bilgilendirme Sayfası
+    </footer>
+  </div>
+</body>
+</html>
